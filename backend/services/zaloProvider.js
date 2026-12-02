@@ -157,39 +157,63 @@ class ZaloProvider {
 
     // 1. Zalo Bot Platform HTTP API (khi token có dạng <bot_id>:<secret>)
     if (token.includes(':')) {
-      try {
-        console.log(`[ZaloProvider] Sending Zalo Bot message to chat_id: ${recipient}`);
-        const resp = await axios.post(
-          `https://bot-api.zaloplatforms.com/bot${token}/sendMessage`,
-          {
-            chat_id: recipient,
-            text: text,
-            parse_mode: 'html'
-          },
-          {
-            headers: { 'Content-Type': 'application/json' },
-            timeout: 8000
-          }
-        );
+      const targetIds = [...new Set(
+        String(recipient || '')
+          .split(/[,;\s]+/)
+          .map(s => s.trim())
+          .filter(Boolean)
+      )];
 
-        if (resp.data && resp.data.ok) {
-          return { success: true, via: 'zalo_bot_api', data: resp.data.result };
-        }
-        console.warn('[ZaloProvider] sendMessage non-ok response:', resp.data);
-        return { success: false, error: resp.data.description || 'Lỗi gửi tin qua Zalo Bot Platform' };
-      } catch (botErr) {
-        console.error('[ZaloProvider] Zalo Bot API error:', botErr.response?.data || botErr.message);
-        if (botErr.response?.data?.error_code === 400 || botErr.response?.data?.description?.includes('parse')) {
+      const sendToSingleChat = async (chatId) => {
+        try {
+          console.log(`[ZaloProvider] Sending Zalo Bot message to chat_id: ${chatId}`);
+          const resp = await axios.post(
+            `https://bot-api.zaloplatforms.com/bot${token}/sendMessage`,
+            {
+              chat_id: chatId,
+              text: text,
+              parse_mode: 'html'
+            },
+            {
+              headers: { 'Content-Type': 'application/json' },
+              timeout: 8000
+            }
+          );
+
+          if (resp.data && resp.data.ok) {
+            return { success: true, via: 'zalo_bot_api', chatId, data: resp.data.result };
+          }
+          // Thử lại plain text nếu lỗi parse HTML
+          const retry = await axios.post(`https://bot-api.zaloplatforms.com/bot${token}/sendMessage`, {
+            chat_id: chatId,
+            text: cleanText
+          }, { timeout: 8000 });
+          if (retry.data && retry.data.ok) {
+            return { success: true, via: 'zalo_bot_api_plain', chatId, data: retry.data.result };
+          }
+          return { success: false, chatId, error: retry.data?.description || resp.data?.description || 'Lỗi gửi tin qua Zalo Bot Platform' };
+        } catch (botErr) {
+          console.error(`[ZaloProvider] Zalo Bot API error (${chatId}):`, botErr.response?.data || botErr.message);
           try {
             const retry = await axios.post(`https://bot-api.zaloplatforms.com/bot${token}/sendMessage`, {
-              chat_id: recipient,
+              chat_id: chatId,
               text: cleanText
             }, { timeout: 8000 });
-            return { success: true, via: 'zalo_bot_api_plain', data: retry.data };
+            if (retry.data && retry.data.ok) {
+              return { success: true, via: 'zalo_bot_api_plain', chatId, data: retry.data.result };
+            }
           } catch (retryErr) {}
+          return { success: false, chatId, error: botErr.response?.data?.description || botErr.message };
         }
-        return { success: false, error: botErr.response?.data?.description || botErr.message };
+      };
+
+      const settled = await Promise.allSettled(targetIds.map(id => sendToSingleChat(id)));
+      const okItem = settled.find(r => r.status === 'fulfilled' && r.value.success);
+      if (okItem) {
+        return okItem.value;
       }
+      const errItem = settled.find(r => r.status === 'fulfilled' && !r.value.success);
+      return errItem ? errItem.value : { success: false, error: 'Lỗi gửi tin qua Zalo Bot Platform' };
     }
 
     // 2. Fallback: Nếu recipient là số điện thoại và dùng ZNS OpenAPI

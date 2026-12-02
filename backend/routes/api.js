@@ -164,12 +164,13 @@ router.post('/zalo/test', async (req, res) => {
 // 4. Gửi thông báo Zalo qua Server Relay (Tương tự Telegram Relay)
 router.post('/zalo/send', async (req, res) => {
   try {
-    const { message, recipientId, token, photo } = req.body || {};
+    const { message, recipientId, groupChatId, token, photo } = req.body || {};
     if (!message) {
       return res.status(400).json({ success: false, message: 'Thiếu nội dung tin nhắn.' });
     }
-    const result = await zaloProvider.sendNotification(message, token, recipientId, photo);
-    return res.status(200).json({ success: true, result });
+    const combinedRecipients = [groupChatId, recipientId].filter(Boolean).join(', ');
+    const result = await zaloProvider.sendNotification(message, token, combinedRecipients, photo);
+    return res.status(result.success ? 200 : 400).json({ success: Boolean(result.success), result, error: result.error || result.message });
   } catch (error) {
     return res.status(500).json({ success: false, error: error.message });
   }

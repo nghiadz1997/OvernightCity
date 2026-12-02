@@ -1732,6 +1732,7 @@ const ApiService = {
 
   async sendZaloNotification(messageText, customToken = null, customRecipientId = null, photoData = null) {
     let cleanMsg = (messageText || '')
+      .replace(/\r\n/g, '\n')
       .replace(/<br\s*[\/]?>/gi, '\n')
       .replace(/<\/p>/gi, '\n')
       .replace(/<p[^>]*>/gi, '')
@@ -1748,11 +1749,21 @@ const ApiService = {
     const defaultPersonalId = 'edadf78409cbe095b9da';
 
     let config = this.getZaloConfig();
-    const token = (customToken || config.botToken || config.accessToken || '').trim();
-    let recipientId = (customRecipientId || config.recipientId || '').trim();
-    let groupChatId = (config.groupChatId || defaultGroupChatId).trim();
+    if (!customToken && !localStorage.getItem('nsg_zalo_config')) {
+      try {
+        config = await this.loadZaloConfig();
+      } catch (e) {}
+    }
 
-    // 1. Gửi qua Backend Server Relay NGAY LẬP TỨC (tốc độ cao, không bị CORS, server tự động gửi thẳng vào Nhóm Zalo & Cá nhân)
+    if (config.isEnabled === false && !customToken) {
+      return { success: false, reason: 'DISABLED' };
+    }
+
+    const token = (customToken || config.botToken || config.accessToken || '').trim();
+    const recipientId = (customRecipientId || config.recipientId || '').trim();
+    const groupChatId = (config.groupChatId || defaultGroupChatId).trim();
+
+    // 1. Gửi qua Backend Server Relay (Vercel / Node.js server)
     try {
       const backendRes = await fetch(`${window.APP_CONFIG.apiBaseUrl}/zalo/send`, {
         method: 'POST',
@@ -1772,15 +1783,72 @@ const ApiService = {
           console.log('[Zalo] Gửi thông báo thành công qua Backend Relay:', backendData);
           return { success: true, data: backendData.result };
         }
-        return { success: false, error: backendData.error || backendData.message };
       }
     } catch (backendErr) {
-      console.warn('[Zalo] Backend Relay send error:', backendErr.message);
+      console.warn('[Zalo] Backend Relay offline, chuyển sang gửi trực tiếp:', backendErr.message);
+    }
+
+    // 2. Fallback: Gửi trực tiếp từ Client tới Zalo Bot API (dành cho GitHub Pages / static hosting)
+    if (!token) {
+      return { success: false, error: 'Chưa cấu hình Zalo Bot Token.' };
+    }
+
+    const candidateIds = [groupChatId, recipientId, config.lastChatId, defaultGroupChatId, defaultPersonalId];
+    const targetIds = [...new Set(
+      candidateIds
+        .flatMap(s => String(s || '').split(/[,;\s]+/))
+        .map(s => s.trim())
+        .filter(id => id && (!id.startsWith('0') || id.length > 11))
+    )];
+
+    if (targetIds.length === 0) {
+      return { success: false, error: 'Chưa có Chat ID người nhận Zalo.' };
+    }
+
+    const plainText = cleanMsg.replace(/<[^>]*>/g, '');
+    const results = await Promise.allSettled(targetIds.map(async (targetId) => {
+      try {
+        const resp = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({
+            chat_id: targetId,
+            text: cleanMsg,
+            parse_mode: 'html'
+          })
+        });
+        const data = await resp.json();
+        if (data && data.ok) {
+          return { success: true, targetId, result: data.result };
+        }
+        // Retry plain text nếu lỗi parse HTML
+        const retryResp = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({
+            chat_id: targetId,
+            text: plainText
+          })
+        });
+        const retryData = await retryResp.json();
+        if (retryData && retryData.ok) {
+          return { success: true, targetId, result: retryData.result };
+        }
+        return { success: false, targetId, error: retryData?.description || data?.description || 'Lỗi gửi Zalo' };
+      } catch (err) {
+        return { success: false, targetId, error: err.message };
+      }
+    }));
+
+    const okList = results.filter(r => r.status === 'fulfilled' && r.value.success).map(r => r.value);
+    if (okList.length > 0) {
+      console.log('[Zalo] Gửi trực tiếp thành công tới:', okList.map(o => o.targetId).join(', '));
+      return { success: true, data: okList[0].result };
     }
 
     return {
       success: false,
-      error: 'Không thể kết nối máy chủ gửi Zalo. Vui lòng kiểm tra lại kết nối mạng hoặc thử lại.'
+      error: 'Không thể gửi thông báo Zalo. Vui lòng kiểm tra lại Bot Token hoặc Chat ID.'
     };
   },
 
