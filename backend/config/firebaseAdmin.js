@@ -36,6 +36,9 @@ try {
 
   if (firebaseApp) {
     db = admin.firestore();
+    try {
+      db.settings({ ignoreUndefinedProperties: true });
+    } catch (settingsErr) {}
     auth = admin.auth();
     storage = admin.storage();
   }

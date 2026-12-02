@@ -37,25 +37,80 @@ const ApiService = {
   },
 
   /**
+   * Làm sạch dữ liệu trước khi ghi vào Cloud Firestore:
+   * - Loại bỏ undefined / function / File / Blob / HTMLElement
+   * - Loại bỏ nested array (mảng lồng mảng) và phần tử không hợp lệ trong array
+   * - Giữ nguyên Firestore FieldValue / Timestamp
+   */
+  cleanForFirestore(val, insideArray = false) {
+    if (val === undefined || typeof val === 'function' || typeof val === 'symbol') {
+      return undefined;
+    }
+    if (val === null || typeof val !== 'object') {
+      return typeof val === 'number' && Number.isNaN(val) ? null : val;
+    }
+    // Giữ nguyên Firestore FieldValue / Timestamp
+    const ctorName = val.constructor ? val.constructor.name : '';
+    if (val._methodName || ctorName === 'FieldValue' || ctorName === 'Timestamp' || typeof val.toDate === 'function') {
+      return val;
+    }
+    if (val instanceof Date) {
+      return val.toISOString();
+    }
+    if ((typeof Blob !== 'undefined' && val instanceof Blob) || (typeof File !== 'undefined' && val instanceof File)) {
+      return undefined;
+    }
+    if (Array.isArray(val)) {
+      const cleanedArr = [];
+      for (let i = 0; i < val.length; i++) {
+        const item = val[i];
+        if (Array.isArray(item)) {
+          // Firestore cấm mảng lồng mảng -> làm phẳng 1 cấp nếu phần tử hợp lệ
+          for (let j = 0; j < item.length; j++) {
+            const sub = this.cleanForFirestore(item[j], true);
+            if (sub !== undefined) cleanedArr.push(sub);
+          }
+        } else {
+          const cleanedItem = this.cleanForFirestore(item, true);
+          if (cleanedItem !== undefined) cleanedArr.push(cleanedItem);
+        }
+      }
+      return cleanedArr;
+    }
+    // Plain object
+    const cleanedObj = {};
+    const keys = Object.keys(val);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const cleanedVal = this.cleanForFirestore(val[k], false);
+      if (cleanedVal !== undefined) {
+        cleanedObj[k] = cleanedVal;
+      }
+    }
+    return cleanedObj;
+  },
+
+  /**
    * Đảm bảo Document Payload không bao giờ vượt quá giới hạn 1,048,576 bytes của Cloud Firestore
    * Giữ ngưỡng an toàn tối đa 400KB để Firestore luôn ghi thành công 100% không lo quá tải
    */
   async sanitizeDocPayload(payload, maxByteLimit = 400000) {
     if (!payload || typeof payload !== 'object') return payload;
     try {
-      let jsonStr = JSON.stringify(payload);
+      const safePayload = this.cleanForFirestore(payload);
+      let jsonStr = JSON.stringify(safePayload);
       let totalBytes = (new Blob([jsonStr])).size;
 
       // 1. Kiểm tra xem có attachment nào có url Base64 quá lớn (> 65,000 ký tự) không
-      const hasOversizedAttachment = Array.isArray(payload.attachments) &&
-        payload.attachments.some(a => a && a.url && typeof a.url === 'string' && a.url.length > 65000);
+      const hasOversizedAttachment = Array.isArray(safePayload.attachments) &&
+        safePayload.attachments.some(a => a && a.url && typeof a.url === 'string' && a.url.length > 65000);
 
       if (totalBytes <= maxByteLimit && !hasOversizedAttachment) {
-        return payload;
+        return safePayload;
       }
 
       console.warn(`[ApiService] Payload size (${totalBytes} bytes) cần tối ưu. Đang tự động nén tối ưu...`);
-      const cloned = JSON.parse(jsonStr);
+      const cloned = safePayload;
 
       // 2. Tối ưu hóa attachments
       if (Array.isArray(cloned.attachments) && cloned.attachments.length > 0) {
@@ -207,24 +262,37 @@ const ApiService = {
         submittedAt: nowIso
       };
 
+      const safeAttachments = Array.isArray(reportData.attachments)
+        ? reportData.attachments
+            .filter(att => att && typeof att === 'object' && !Array.isArray(att) && typeof att.url === 'string' && att.url.length > 0)
+            .map(att => ({
+              name: String(att.name || 'attachment'),
+              url: String(att.url),
+              size: Number(att.size || 0),
+              mimetype: String(att.mimetype || 'application/octet-stream')
+            }))
+        : [];
+
       const fullData = {
         ...reportData,
-        senderName: reportData.senderName || '',
-        senderCode: reportData.senderCode || '',
-        senderDept: reportData.senderDept || '',
-        senderPhone: reportData.senderPhone || '',
-        senderEmail: reportData.senderEmail || '',
-        deviceId: deviceId,
-        clientIp: clientIp,
+        senderName: String(reportData.senderName || ''),
+        senderCode: String(reportData.senderCode || ''),
+        senderDept: String(reportData.senderDept || ''),
+        senderPhone: String(reportData.senderPhone || ''),
+        senderEmail: String(reportData.senderEmail || ''),
+        deviceId: String(deviceId || ''),
+        clientIp: String(clientIp || '127.0.0.1'),
         auditMeta: auditMeta,
-        categoryId: reportData.categoryId || 'OTHER',
-        categoryName: reportData.categoryName || 'Khác',
-        priority: reportData.priority || 'BÌNH THƯỜNG',
-        location: reportData.location || '',
-        room: reportData.room || '',
-        title: reportData.title || '',
-        description: reportData.description || '',
-        attachments: reportData.attachments || [],
+        categoryId: String(reportData.categoryId || 'OTHER'),
+        categoryName: String(reportData.categoryName || 'Khác'),
+        priority: String(reportData.priority || 'BÌNH THƯỜNG'),
+        location: String(reportData.location || ''),
+        room: String(reportData.room || ''),
+        title: String(reportData.title || ''),
+        description: String(reportData.description || ''),
+        techRequirement: String(reportData.techRequirement || reportData.technicalRequirement || '').trim(),
+        technicalRequirement: String(reportData.techRequirement || reportData.technicalRequirement || '').trim(),
+        attachments: safeAttachments,
         code: code,
         type: 'REPORT',
         status: 'CHỜ PHÂN CÔNG',
@@ -543,6 +611,7 @@ const ApiService = {
 
     for (let i = 0; i < targetFiles.length; i++) {
       let f = targetFiles[i];
+      if (!f || !(f instanceof Blob)) continue;
       const isImg = (f.type && f.type.startsWith('image/')) ||
         /\.(jpe?g|png|webp|bmp|gif|heic|heif)$/i.test(f.name || '');
 

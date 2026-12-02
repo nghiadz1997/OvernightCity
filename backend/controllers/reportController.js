@@ -66,6 +66,8 @@ const createReport = async (req, res) => {
       room,
       title,
       description,
+      techRequirement = '',
+      technicalRequirement = '',
       priority = 'BÌNH THƯỜNG',
       attachments = [],
       deviceId: clientDeviceId
@@ -90,11 +92,15 @@ const createReport = async (req, res) => {
     const nowIso = new Date().toISOString();
     const deadline = calculateDefaultDeadline(priority);
 
+    const cleanTechReq = String(techRequirement || technicalRequirement || '').trim();
+
     const reportData = {
       code,
       type: 'REPORT',
       title: title.trim(),
       description: description.trim(),
+      techRequirement: cleanTechReq,
+      technicalRequirement: cleanTechReq,
       categoryId: categoryId || 'OTHER',
       categoryName: categoryName || 'Khác',
       location: location.trim(),
@@ -126,16 +132,13 @@ const createReport = async (req, res) => {
       // Giới hạn an toàn tuyệt đối cho attachments để không vượt quá 1MB của Firestore
       attachments: (Array.isArray(attachments) ? attachments : [])
         .slice(0, 5)
-        .map((att, idx) => {
-          if (!att) return null;
-          return {
-            name: att.name || `photo_${idx + 1}.jpg`,
-            url: att.url || '',
-            mimetype: att.mimetype || 'image/jpeg',
-            size: att.size || (att.url ? Math.round(att.url.length * 0.75) : 0)
-          };
-        })
-        .filter(Boolean),
+        .filter(att => att && typeof att === 'object' && !Array.isArray(att) && typeof att.url === 'string' && att.url.length > 0)
+        .map((att, idx) => ({
+          name: String(att.name || `photo_${idx + 1}.jpg`),
+          url: String(att.url),
+          mimetype: String(att.mimetype || 'image/jpeg'),
+          size: Number(att.size || Math.round(att.url.length * 0.75) || 0)
+        })),
       beforePhotos: [],
       afterPhotos: [],
       handoverDocs: [],
