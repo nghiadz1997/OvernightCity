@@ -552,7 +552,9 @@ const RoomsManagementPage = {
 
           <!-- 7. MÁY PC 💻 -->
           <td class="py-3.5 px-3 text-center whitespace-nowrap">
-            ${isFacultyOrFunction || pcCount > 0 ? `
+            ${(room.roomType || '').toLowerCase().includes('lý thuyết') ? `
+              <span class="text-slate-300 text-xs font-bold" title="Phòng lý thuyết không quản lý máy PC">—</span>
+            ` : (isFacultyOrFunction || pcCount > 0 ? `
               <button type="button" class="px-2.5 py-1 rounded-xl ${pcCount > 0 ? 'bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-300'} font-black text-xs border cursor-pointer shadow-2xs" title="Xem & Quản lý máy PC" onclick="RoomsManagementPage.openRoomDetailsModal('${room.id}', 'pcs')">
                 <i class="fa-solid fa-desktop mr-1 ${pcCount > 0 ? 'text-blue-600' : 'text-slate-400'}"></i>
                 <span>${pcCount > 0 ? `${pcCount} PC` : '+ Thêm PC'}</span>
@@ -561,7 +563,7 @@ const RoomsManagementPage = {
               <button type="button" class="px-2 py-0.5 rounded-lg text-slate-400 hover:text-blue-600 text-xs font-semibold hover:bg-blue-50 cursor-pointer" onclick="RoomsManagementPage.openRoomDetailsModal('${room.id}', 'pcs')">
                 + Thêm
               </button>
-            `}
+            `)}
           </td>
 
           <!-- 8. THIẾT BỊ 📦 -->
@@ -704,10 +706,12 @@ const RoomsManagementPage = {
               <span>2. Danh mục thiết bị & Máy lạnh (${devices.reduce((sum, d) => sum + (Number(d.quantity) || 0), 0)})</span>
             </button>
 
-            <button id="rd-tab-btn-pcs" class="py-2 px-4 rounded-xl transition-all cursor-pointer whitespace-nowrap ${activeTab === 'pcs' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200'}" onclick="RoomsManagementPage.switchDetailsTab('pcs')">
-              <i class="fa-solid fa-desktop mr-1"></i>
-              <span>3. Quản lý Máy PC (${roomPcs.length})</span>
-            </button>
+            ${(room.roomType || '').toLowerCase().includes('lý thuyết') ? '' : `
+              <button id="rd-tab-btn-pcs" class="py-2 px-4 rounded-xl transition-all cursor-pointer whitespace-nowrap ${activeTab === 'pcs' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200'}" onclick="RoomsManagementPage.switchDetailsTab('pcs')">
+                <i class="fa-solid fa-desktop mr-1"></i>
+                <span>3. Quản lý Máy PC (${roomPcs.length})</span>
+              </button>
+            `}
           </div>
 
           <!-- Body Tabs -->
@@ -730,14 +734,6 @@ const RoomsManagementPage = {
                 <div class="p-2.5 bg-white rounded-xl border border-slate-100 shadow-2xs">
                   <span class="text-slate-400 font-bold block text-[11px]">Tầng:</span>
                   <span class="font-extrabold text-slate-800">${room.floor || 'Tầng 1'}</span>
-                </div>
-                <div class="p-2.5 bg-white rounded-xl border border-slate-100 shadow-2xs">
-                  <span class="text-slate-400 font-bold block text-[11px]">Sức chứa:</span>
-                  <span class="font-extrabold text-slate-800">${room.capacity || 0} người</span>
-                </div>
-                <div class="p-2.5 bg-white rounded-xl border border-slate-100 shadow-2xs">
-                  <span class="text-slate-400 font-bold block text-[11px]">Diện tích:</span>
-                  <span class="font-extrabold text-slate-800">${room.area || 0} m²</span>
                 </div>
                 <div class="p-2.5 bg-white rounded-xl border border-slate-100 shadow-2xs">
                   <span class="text-slate-400 font-bold block text-[11px]">Người phụ trách:</span>
@@ -1959,17 +1955,7 @@ const RoomsManagementPage = {
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="space-y-1">
-                <label class="block font-bold text-slate-700">Sức chứa (người):</label>
-                <input type="number" id="rf-capacity" value="${room?.capacity || 40}" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500">
-              </div>
-
-              <div class="space-y-1">
-                <label class="block font-bold text-slate-700">Diện tích (m²):</label>
-                <input type="number" id="rf-area" value="${room?.area || 60}" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500">
-              </div>
-
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Người phụ trách:</label>
                 <input type="text" id="rf-manager-name" value="${room?.managerName || ''}" placeholder="Họ tên QL" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500">
@@ -2034,8 +2020,8 @@ const RoomsManagementPage = {
       roomType: document.getElementById('rf-type').value,
       floor: document.getElementById('rf-floor').value.trim(),
       status: document.getElementById('rf-status').value,
-      capacity: Number(document.getElementById('rf-capacity').value) || 0,
-      area: Number(document.getElementById('rf-area').value) || 0,
+      capacity: Number(document.getElementById('rf-capacity')?.value) || 0,
+      area: Number(document.getElementById('rf-area')?.value) || 0,
       managerName: document.getElementById('rf-manager-name').value.trim(),
       managerPhone: document.getElementById('rf-manager-phone').value.trim(),
       locationDetail: document.getElementById('rf-location-detail').value.trim(),

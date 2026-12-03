@@ -3,15 +3,15 @@
  * Đảm bảo luôn tải phiên bản mới nhất từ máy chủ, chỉ dùng cache khi thực sự mất mạng (Offline)
  */
 
-const CACHE_NAME = 'nsg-support-cache-v11';
+const CACHE_NAME = 'nsg-support-cache-v12';
 
 self.addEventListener('install', (event) => {
-  console.log('[ServiceWorker] Installed v11');
+  console.log('[ServiceWorker] Installed v12');
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('[ServiceWorker] Activating v11 & clearing all stale caches');
+  console.log('[ServiceWorker] Activating v12 & clearing all stale caches');
   event.waitUntil(
     caches.keys().then((keyList) => {
       return Promise.all(
