@@ -794,6 +794,7 @@ const RoomsManagementPage = {
                     <tr>
                       <th class="py-3 px-3 text-center w-10">STT</th>
                       <th class="py-3 px-4">TÊN THIẾT BỊ</th>
+                      <th class="py-3 px-3">HÃNG / MODEL</th>
                       <th class="py-3 px-3 text-center w-20">SỐ LƯỢNG</th>
                       <th class="py-3 px-3 text-center w-16">ĐVT</th>
                       <th class="py-3 px-3">MÃ TÀI SẢN</th>
@@ -818,9 +819,9 @@ const RoomsManagementPage = {
                             <div class="flex items-center gap-1.5">
                               ${isAC ? '<i class="fa-solid fa-snowflake text-sky-500 text-sm"></i>' : ''}
                               <span>${dev.name}</span>
-                              ${isAC && dev.brand ? `<span class="text-[10px] font-bold text-slate-400">(${dev.brand})</span>` : ''}
                             </div>
                           </td>
+                          <td class="py-2.5 px-3 font-bold text-indigo-700 text-[11px]">${dev.brand || '---'}</td>
                           <td class="py-2.5 px-3 text-center font-black ${qty > 0 ? 'text-blue-700 text-sm' : 'text-slate-300'}">${qty}</td>
                           <td class="py-2.5 px-3 text-center text-slate-600 font-semibold">${dev.unit || 'Bộ'}</td>
                           <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${dev.assetCode || '---'}</td>
@@ -1665,6 +1666,7 @@ const RoomsManagementPage = {
                 <tr>
                   <th class="py-2.5 px-2 text-center w-10">STT</th>
                   <th class="py-2.5 px-3">TÊN THIẾT BỊ</th>
+                  <th class="py-2.5 px-3">HÃNG / MODEL</th>
                   <th class="py-2.5 px-2 text-center w-20">SỐ LƯỢNG</th>
                   <th class="py-2.5 px-2 text-center w-16">ĐVT</th>
                   <th class="py-2.5 px-3">MÃ TÀI SẢN</th>
@@ -1679,6 +1681,9 @@ const RoomsManagementPage = {
                     <td class="py-2.5 px-2 text-center text-slate-400 font-bold">${i + 1}</td>
                     <td class="py-2.5 px-3">
                       <input type="text" class="dev-input-name w-full p-1 bg-transparent font-extrabold text-slate-900 border-b border-transparent focus:border-blue-500 focus:bg-white rounded" value="${dev.name}">
+                    </td>
+                    <td class="py-2.5 px-3">
+                      <input type="text" class="dev-input-brand w-full p-1 bg-transparent font-bold text-indigo-700 border-b border-transparent focus:border-blue-500 focus:bg-white rounded placeholder-slate-300" placeholder="Hãng (VD: Dell, HP, Daikin...)" value="${dev.brand || ''}">
                     </td>
                     <td class="py-2.5 px-2 text-center">
                       <input type="number" min="0" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="${dev.quantity || 0}">
@@ -1743,6 +1748,9 @@ const RoomsManagementPage = {
       <td class="py-2.5 px-3">
         <input type="text" class="dev-input-name w-full p-1 bg-white font-extrabold text-slate-900 border border-blue-400 rounded" placeholder="Nhập tên thiết bị...">
       </td>
+      <td class="py-2.5 px-3">
+        <input type="text" class="dev-input-brand w-full p-1 bg-white font-bold text-indigo-700 border border-slate-200 rounded focus:border-blue-500" placeholder="Hãng (VD: Dell, HP...)">
+      </td>
       <td class="py-2.5 px-2 text-center">
         <input type="number" min="1" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="1">
       </td>
@@ -1784,6 +1792,7 @@ const RoomsManagementPage = {
     rows.forEach(r => {
       const devId = r.getAttribute('data-dev-id') || ('dev_' + Date.now());
       const name = r.querySelector('.dev-input-name')?.value.trim();
+      const brand = r.querySelector('.dev-input-brand')?.value.trim() || '';
       const qty = Number(r.querySelector('.dev-input-qty')?.value) || 0;
       const unit = r.querySelector('.dev-input-unit')?.value.trim() || 'Bộ';
       const assetCode = r.querySelector('.dev-input-asset')?.value.trim() || '';
@@ -1794,6 +1803,7 @@ const RoomsManagementPage = {
         devicesList.push({
           id: devId,
           name: name,
+          brand: brand,
           quantity: qty,
           unit: unit,
           assetCode: assetCode,
@@ -1803,17 +1813,33 @@ const RoomsManagementPage = {
       }
     });
 
+    const saveBtn = document.querySelector('#room-devices-edit-modal button[onclick*="saveRoomDevices"]');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang lưu...</span>';
+    }
+
     try {
       await ApiService.updateRoom(roomId, { devices: devicesList });
+      // Cập nhật trực tiếp vào state cục bộ để giao diện phản hồi tức thì, không cần tải lại toàn bộ Firestore
+      const targetRoom = this.rooms.find(r => r.id === roomId);
+      if (targetRoom) {
+        targetRoom.devices = devicesList;
+        targetRoom.updatedAt = new Date().toISOString();
+      }
       Utils.showToast('Đã lưu danh mục thiết bị của phòng thành công!', 'success');
       
       const modal = document.getElementById('room-devices-edit-modal');
       if (modal) modal.remove();
 
-      await this.loadData();
+      this.renderView();
       this.openRoomDetailsModal(roomId, 'devices');
     } catch (err) {
       Utils.showToast('Lỗi lưu thiết bị: ' + err.message, 'error');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>LƯU DANH MỤC THIẾT BỊ</span>';
+      }
     }
   },
 
@@ -2021,20 +2047,42 @@ const RoomsManagementPage = {
       return;
     }
 
+    const submitBtn = e.target?.querySelector('button[type="submit"]');
+    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang lưu...';
+    }
+
     try {
       if (roomId) {
         await ApiService.updateRoom(roomId, roomData);
+        const existing = this.rooms.find(r => r.id === roomId);
+        if (existing) {
+          Object.assign(existing, roomData, { updatedAt: new Date().toISOString() });
+        }
         Utils.showToast(`Đã cập nhật thông tin phòng ${roomData.roomName}!`, 'success');
+        const modal = document.getElementById('room-form-modal');
+        if (modal) modal.remove();
+        this.renderView();
       } else {
-        await ApiService.createRoom(roomData);
+        const res = await ApiService.createRoom(roomData);
         Utils.showToast(`Đã tạo mới phòng ${roomData.roomName}!`, 'success');
+        const modal = document.getElementById('room-form-modal');
+        if (modal) modal.remove();
+        if (res && res.data) {
+          this.rooms.unshift(res.data);
+          this.renderView();
+        } else {
+          await this.loadData();
+        }
       }
-
-      const modal = document.getElementById('room-form-modal');
-      if (modal) modal.remove();
-      await this.loadData();
     } catch (err) {
       Utils.showToast('Lỗi: ' + err.message, 'error');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+      }
     }
   },
 
