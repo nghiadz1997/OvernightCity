@@ -1772,7 +1772,8 @@ const ApiService = {
           message: cleanMsg,
           recipientId: recipientId || `${defaultGroupChatId}, ${defaultPersonalId}`,
           groupChatId: groupChatId || defaultGroupChatId,
-          token: token || undefined
+          token: token || undefined,
+          photo: photoData || undefined
         })
       });
 
@@ -1808,6 +1809,45 @@ const ApiService = {
     const plainText = cleanMsg.replace(/<[^>]*>/g, '');
     const results = await Promise.allSettled(targetIds.map(async (targetId) => {
       try {
+        if (photoData && typeof photoData === 'string') {
+          const caption = plainText.substring(0, 1950);
+          try {
+            if (photoData.startsWith('data:image') && window.Utils && typeof Utils.dataURLtoBlob === 'function') {
+              const blob = Utils.dataURLtoBlob(photoData);
+              if (blob) {
+                const formData = new FormData();
+                formData.append('chat_id', targetId);
+                formData.append('photo', blob, 'incident.jpg');
+                if (caption) formData.append('caption', caption);
+                const photoResp = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendPhoto`, {
+                  method: 'POST',
+                  body: formData
+                });
+                const photoJson = await photoResp.json();
+                if (photoJson && photoJson.ok) {
+                  return { success: true, targetId, result: photoJson.result };
+                }
+              }
+            } else if (photoData.startsWith('http://') || photoData.startsWith('https://')) {
+              const photoResp = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendPhoto`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                body: JSON.stringify({
+                  chat_id: targetId,
+                  photo: photoData,
+                  caption: caption
+                })
+              });
+              const photoJson = await photoResp.json();
+              if (photoJson && photoJson.ok) {
+                return { success: true, targetId, result: photoJson.result };
+              }
+            }
+          } catch (photoErr) {
+            console.warn('[Zalo] sendPhoto trực tiếp thất bại, chuyển sang gửi text:', photoErr);
+          }
+        }
+
         const resp = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
