@@ -186,9 +186,14 @@ const App = {
     }
 
     // Điều hướng các trang
-    if (path === '#/' || path === '') {
+    if (path === '#/' || path === '' || path === '#guidelines' || path === '#/guidelines') {
       this.currentPage = HomePage;
       appMain.innerHTML = HomePage.render();
+      if (path === '#guidelines' || path === '#/guidelines') {
+        setTimeout(() => {
+          document.getElementById('guidelines-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      }
     } else if (path === '#/report') {
       this.currentPage = ReportFormPage;
       appMain.innerHTML = ReportFormPage.render();
