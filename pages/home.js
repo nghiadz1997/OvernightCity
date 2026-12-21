@@ -261,6 +261,50 @@ const HomePage = {
               <p class="text-xs text-slate-500">Người gửi tra cứu bằng mã yêu cầu và đánh giá dịch vụ 1 - 5 sao.</p>
             </div>
           </div>
+
+          <!-- Hướng dẫn đăng nhập & gửi phản ánh (gọn 1 trang) -->
+          <div class="mt-10 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-right-to-bracket text-blue-600"></i>
+                  <span>HƯỚNG DẪN ĐĂNG NHẬP & GỬI PHẢN ÁNH (5 BƯỚC)</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Nhấn vào từng ảnh để xem phóng to nếu cần.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-200 self-start sm:self-auto">
+                phananh.nsgpc.edu.vn
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${[
+                { step: 1, title: 'Truy cập cổng thông tin', desc: 'Mở trình duyệt vào phananh.nsgpc.edu.vn hoặc quét mã QR.', img: '/assets/images/guidelines/image1.png' },
+                { step: 2, title: 'Chọn Gửi phản ánh', desc: 'Nhấn mục "GỬI PHẢN ÁNH" hoặc "Gửi phiếu ngay".', img: '/assets/images/guidelines/image2.png' },
+                { step: 3, title: 'Đăng nhập Google', desc: 'Nhấn nút "ĐĂNG NHẬP BẰNG GOOGLE" để xác thực.', img: '/assets/images/guidelines/image3.png' },
+                { step: 4, title: 'Chọn tài khoản Google', desc: 'Chọn tài khoản Google đang dùng trên thiết bị.', img: '/assets/images/guidelines/image4.png' },
+                { step: 5, title: 'Xác thực & Gửi phiếu', desc: 'Hiện "Đã xác thực", chọn phân hệ, điền thông tin và gửi.', img: '/assets/images/guidelines/image5.png' }
+              ].map(item => `
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center shrink-0">${item.step}</span>
+                    <h4 class="font-extrabold text-xs text-slate-900 leading-tight">${item.title}</h4>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mb-2.5 min-h-[32px]">${item.desc}</p>
+                  <a href="${item.img}" target="_blank" class="mt-auto block rounded-lg overflow-hidden border border-slate-200 bg-white hover:opacity-90 transition-opacity" title="Nhấn để xem ảnh lớn">
+                    <img src="${item.img}" alt="Bước ${item.step}: ${item.title}" class="w-full h-44 object-contain bg-slate-100" loading="lazy">
+                  </a>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-slate-600">
+              <span class="font-bold text-slate-800"><i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>Lưu ý:</span>
+              <span>• Chọn đúng phân hệ (CSVC, Tài xế, Vệ sinh, Bảo vệ)</span>
+              <span>• Ghi rõ cơ sở, tầng, phòng & đính kèm ảnh thực tế</span>
+              <span>• Lưu mã phiếu để tra cứu tại <b>THEO DÕI PHẢN ÁNH</b></span>
+            </div>
+          </div>
         </div>
 
         <!-- Footer -->
