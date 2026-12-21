@@ -164,8 +164,64 @@ class ZaloProvider {
           .filter(Boolean)
       )];
 
+      const sendPhotoToSingleChat = async (chatId) => {
+        if (!photoUrl || typeof photoUrl !== 'string') return null;
+        const caption = cleanText.substring(0, 1950);
+        try {
+          if (photoUrl.startsWith('data:image')) {
+            const commaIdx = photoUrl.indexOf(',');
+            if (commaIdx === -1) return null;
+            const header = photoUrl.substring(0, commaIdx);
+            const base64Part = photoUrl.substring(commaIdx + 1);
+            const mimeMatch = header.match(/data:([^;]+);base64/i);
+            const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+            const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+            const buffer = Buffer.from(base64Part, 'base64');
+            const blob = new Blob([buffer], { type: mime });
+
+            const formData = new FormData();
+            formData.append('chat_id', chatId);
+            formData.append('photo', blob, `incident.${ext}`);
+            if (caption) formData.append('caption', caption);
+
+            const resp = await fetch(`https://bot-api.zaloplatforms.com/bot${token}/sendPhoto`, {
+              method: 'POST',
+              body: formData
+            });
+            const data = await resp.json();
+            if (data && data.ok) {
+              return { success: true, via: 'zalo_bot_photo', chatId, data: data.result };
+            }
+          } else if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+            const resp = await axios.post(
+              `https://bot-api.zaloplatforms.com/bot${token}/sendPhoto`,
+              {
+                chat_id: chatId,
+                photo: photoUrl,
+                caption: caption
+              },
+              {
+                headers: { 'Content-Type': 'application/json' },
+                timeout: 10000
+              }
+            );
+            if (resp.data && resp.data.ok) {
+              return { success: true, via: 'zalo_bot_photo_url', chatId, data: resp.data.result };
+            }
+          }
+        } catch (photoErr) {
+          console.warn(`[ZaloProvider] sendPhoto fallback to text (${chatId}):`, photoErr.response?.data || photoErr.message);
+        }
+        return null;
+      };
+
       const sendToSingleChat = async (chatId) => {
         try {
+          if (photoUrl) {
+            const photoRes = await sendPhotoToSingleChat(chatId);
+            if (photoRes) return photoRes;
+          }
+
           console.log(`[ZaloProvider] Sending Zalo Bot message to chat_id: ${chatId}`);
           const resp = await axios.post(
             `https://bot-api.zaloplatforms.com/bot${token}/sendMessage`,
@@ -574,14 +630,29 @@ class ZaloProvider {
 
   async notifyNewReport(report) {
     if (!this.isEnabled()) return { success: false };
-    const msg = `🚗 [NSG SUPPORT] CÓ PHẢN ÁNH SỰ CỐ MỚI!\n` +
-      `Mã phiếu: ${report.code}\n` +
-      `Tiêu đề: ${report.title}\n` +
-      `Vị trí: ${report.location || ''} ${report.room ? `- ${report.room}` : ''}\n` +
-      `Mức độ: ${report.priority || 'BÌNH THƯỜNG'}\n` +
-      `Người gửi: ${report.senderName || 'Người dùng'}\n` +
-      `⏰ ${new Date().toLocaleString('vi-VN')}`;
-    return this.sendNotification(msg);
+    const techReq = (report.techRequirement || report.technicalRequirement || '').trim();
+    const msg = `📢 [NSG SUPPORT] CÓ PHẢN ÁNH SỰ CỐ MỚI!\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+      `📋 Mã phiếu: ${report.code}\n` +
+      `⚠️ Mức độ: ${report.priority || 'BÌNH THƯỜNG'}\n` +
+      `📍 Vị trí: ${report.location || ''} ${report.room ? `- ${report.room}` : ''}\n` +
+      `🏷️ Tiêu đề: ${report.title}\n` +
+      `👤 Người gửi: ${report.senderName || 'Người dùng'} ${report.senderPhone ? `(${report.senderPhone})` : ''}\n` +
+      `⏰ Thời gian: ${new Date().toLocaleString('vi-VN')}\n` +
+      `━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+      (report.description ? `📝 Nội dung chi tiết:\n${report.description}\n\n` : '') +
+      (techReq ? `🛠️ Yêu cầu kỹ thuật:\n${techReq}\n` : '');
+
+    let firstImage = null;
+    if (Array.isArray(report.attachments) && report.attachments.length > 0) {
+      const imgAtt = report.attachments.find(a =>
+        (a?.mimetype && a.mimetype.startsWith('image/')) ||
+        (a?.url && (a.url.startsWith('data:image') || /\.(jpe?g|png|webp|gif)$/i.test(a.url)))
+      );
+      if (imgAtt) firstImage = imgAtt.url;
+    }
+
+    return this.sendNotification(msg, null, null, firstImage);
   }
 
   async notifyTaskAssigned(task, phone) {

@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { message, recipientId, groupChatId, token } = req.body || {};
+    const { message, recipientId, groupChatId, token, photo } = req.body || {};
     const botToken = (token || process.env.ZALO_BOT_TOKEN || DEFAULT_BOT_TOKEN).trim();
 
     // 1. Thu thập tất cả các ID người nhận tiềm năng (Nhóm + Cá nhân)
@@ -69,8 +69,66 @@ module.exports = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Thiếu thông tin người nhận hoặc nội dung tin nhắn trống.' });
     }
 
+    const plainText = cleanMsg.replace(/<[^>]*>/g, '');
+
+    const sendPhotoToOne = async (targetId) => {
+      if (!photo || typeof photo !== 'string') return null;
+      const caption = plainText.substring(0, 1950);
+      try {
+        if (photo.startsWith('data:image')) {
+          const commaIdx = photo.indexOf(',');
+          if (commaIdx === -1) return null;
+          const header = photo.substring(0, commaIdx);
+          const base64Part = photo.substring(commaIdx + 1);
+          const mimeMatch = header.match(/data:([^;]+);base64/i);
+          const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+          const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+          const buffer = Buffer.from(base64Part, 'base64');
+          const blob = new Blob([buffer], { type: mime });
+
+          const formData = new FormData();
+          formData.append('chat_id', targetId);
+          formData.append('photo', blob, `incident.${ext}`);
+          if (caption) formData.append('caption', caption);
+
+          const resp = await fetch(`https://bot-api.zaloplatforms.com/bot${botToken}/sendPhoto`, {
+            method: 'POST',
+            body: formData
+          });
+          const data = await resp.json();
+          if (data && data.ok) {
+            return { success: true, targetId, isGroup: targetId.startsWith('zgr-'), result: data.result };
+          }
+          console.warn('[ZaloSend] sendPhoto (dataURL) failed, fallback to text:', data);
+        } else if (photo.startsWith('http://') || photo.startsWith('https://')) {
+          const resp = await fetch(`https://bot-api.zaloplatforms.com/bot${botToken}/sendPhoto`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify({
+              chat_id: targetId,
+              photo: photo,
+              caption: caption
+            })
+          });
+          const data = await resp.json();
+          if (data && data.ok) {
+            return { success: true, targetId, isGroup: targetId.startsWith('zgr-'), result: data.result };
+          }
+          console.warn('[ZaloSend] sendPhoto (URL) failed, fallback to text:', data);
+        }
+      } catch (photoErr) {
+        console.warn('[ZaloSend] sendPhoto error, fallback to text:', photoErr.message);
+      }
+      return null;
+    };
+
     const sendToOne = async (targetId) => {
       try {
+        if (photo) {
+          const photoResult = await sendPhotoToOne(targetId);
+          if (photoResult) return photoResult;
+        }
+
         const resp = await fetch(`https://bot-api.zaloplatforms.com/bot${botToken}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
@@ -88,7 +146,6 @@ module.exports = async (req, res) => {
 
         // Thử lại dạng plain text nếu lỗi parse HTML
         if (data?.error_code === 400 || data?.description?.toLowerCase().includes('parse')) {
-          const plainText = cleanMsg.replace(/<[^>]*>/g, '');
           const retryResp = await fetch(`https://bot-api.zaloplatforms.com/bot${botToken}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json; charset=utf-8' },
