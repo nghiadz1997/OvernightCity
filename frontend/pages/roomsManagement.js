@@ -344,6 +344,12 @@ const RoomsManagementPage = {
                 <option value="Lý thuyết">📖 Lý thuyết</option>
                 <option value="Thực hành">🔬 Thực hành</option>
                 <option value="Văn phòng khoa">🏢 Văn phòng khoa</option>
+                <option value="Văn phòng đoàn">🚩 Văn phòng đoàn</option>
+                <option value="Thư viện">📚 Thư viện</option>
+                <option value="Phòng y tế">🏥 Phòng y tế</option>
+                <option value="Phòng in bài thi">🖨️ Phòng in bài thi</option>
+                <option value="Phòng ghi danh">📝 Phòng ghi danh</option>
+                <option value="Phòng tư vấn tuyển sinh">🎓 Phòng tư vấn tuyển sinh</option>
                 <option value="Phòng chức năng">⚙️ Phòng chức năng</option>
                 <option value="Phòng họp">🤝 Phòng họp</option>
                 <option value="Phòng hội thảo">🎤 Phòng hội thảo</option>
@@ -535,6 +541,24 @@ const RoomsManagementPage = {
       } else if (room.roomType === 'Văn phòng khoa') {
         typeBadge = 'bg-amber-50 text-amber-800 border-amber-200 font-black';
         typeIcon = '🏢';
+      } else if (room.roomType === 'Văn phòng đoàn') {
+        typeBadge = 'bg-red-50 text-red-800 border-red-200 font-bold';
+        typeIcon = '🚩';
+      } else if (room.roomType === 'Thư viện') {
+        typeBadge = 'bg-teal-50 text-teal-800 border-teal-200 font-bold';
+        typeIcon = '📚';
+      } else if (room.roomType === 'Phòng y tế') {
+        typeBadge = 'bg-rose-50 text-rose-800 border-rose-200 font-bold';
+        typeIcon = '🏥';
+      } else if (room.roomType === 'Phòng in bài thi') {
+        typeBadge = 'bg-violet-50 text-violet-800 border-violet-200 font-bold';
+        typeIcon = '🖨️';
+      } else if (room.roomType === 'Phòng ghi danh') {
+        typeBadge = 'bg-sky-50 text-sky-800 border-sky-200 font-bold';
+        typeIcon = '📝';
+      } else if (room.roomType === 'Phòng tư vấn tuyển sinh') {
+        typeBadge = 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 font-bold';
+        typeIcon = '🎓';
       } else if (room.roomType === 'Phòng chức năng') {
         typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
         typeIcon = '⚙️';
@@ -1990,6 +2014,12 @@ const RoomsManagementPage = {
                   <option value="Lý thuyết" ${room?.roomType === 'Lý thuyết' ? 'selected' : ''}>📖 Lý thuyết</option>
                   <option value="Thực hành" ${room?.roomType === 'Thực hành' ? 'selected' : ''}>🔬 Thực hành</option>
                   <option value="Văn phòng khoa" ${room?.roomType === 'Văn phòng khoa' ? 'selected' : ''}>🏢 Văn phòng khoa</option>
+                  <option value="Văn phòng đoàn" ${room?.roomType === 'Văn phòng đoàn' ? 'selected' : ''}>🚩 Văn phòng đoàn</option>
+                  <option value="Thư viện" ${room?.roomType === 'Thư viện' ? 'selected' : ''}>📚 Thư viện</option>
+                  <option value="Phòng y tế" ${room?.roomType === 'Phòng y tế' ? 'selected' : ''}>🏥 Phòng y tế</option>
+                  <option value="Phòng in bài thi" ${room?.roomType === 'Phòng in bài thi' ? 'selected' : ''}>🖨️ Phòng in bài thi</option>
+                  <option value="Phòng ghi danh" ${room?.roomType === 'Phòng ghi danh' ? 'selected' : ''}>📝 Phòng ghi danh</option>
+                  <option value="Phòng tư vấn tuyển sinh" ${room?.roomType === 'Phòng tư vấn tuyển sinh' ? 'selected' : ''}>🎓 Phòng tư vấn tuyển sinh</option>
                   <option value="Phòng chức năng" ${room?.roomType === 'Phòng chức năng' ? 'selected' : ''}>⚙️ Phòng chức năng</option>
                   <option value="Phòng họp" ${room?.roomType === 'Phòng họp' ? 'selected' : ''}>🤝 Phòng họp</option>
                   <option value="Phòng hội thảo" ${room?.roomType === 'Phòng hội thảo' ? 'selected' : ''}>🎤 Phòng hội thảo</option>
