@@ -437,7 +437,31 @@ const RoomsManagementPage = {
     const body = document.getElementById('rooms-table-body');
     if (body) body.innerHTML = this.renderRows();
     this.updateStats();
+    this.updateCampusFilterOptions();
     this.updateZoneFilterOptions();
+
+    const typeSelect = document.getElementById('room-type-filter');
+    if (typeSelect && typeSelect.value !== this.currentFilterType) {
+      typeSelect.value = this.currentFilterType;
+    }
+    const statusSelect = document.getElementById('room-status-filter');
+    if (statusSelect && statusSelect.value !== this.currentFilterStatus) {
+      statusSelect.value = this.currentFilterStatus;
+    }
+    const searchInput = document.getElementById('room-search-input');
+    if (searchInput && searchInput.value !== this.searchQuery) {
+      searchInput.value = this.searchQuery;
+    }
+  },
+
+  updateCampusFilterOptions() {
+    const campusSelect = document.getElementById('room-campus-filter');
+    if (!campusSelect) return;
+
+    campusSelect.innerHTML = `
+      <option value="ALL">-- Tất cả cơ sở --</option>
+      ${this.campuses.map(c => `<option value="${c.id}" ${this.currentFilterCampus === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+    `;
   },
 
   updateZoneFilterOptions() {
@@ -474,11 +498,39 @@ const RoomsManagementPage = {
   },
 
   getFilteredRooms() {
+    const selectedCampus = this.currentFilterCampus !== 'ALL'
+      ? this.campuses.find(c => c.id === this.currentFilterCampus)
+      : null;
+
+    let selectedZone = null;
+    if (this.currentFilterZone !== 'ALL') {
+      const zonePool = selectedCampus
+        ? (selectedCampus.zones || [])
+        : this.campuses.flatMap(c => c.zones || []);
+      selectedZone = zonePool.find(z => z.id === this.currentFilterZone) || null;
+    }
+
+    const norm = (v) => String(v || '').trim().toLowerCase();
+
     const filtered = this.rooms.filter(r => {
-      if (this.currentFilterCampus !== 'ALL' && r.campusId !== this.currentFilterCampus) return false;
-      if (this.currentFilterZone !== 'ALL' && r.zoneId !== this.currentFilterZone) return false;
-      if (this.currentFilterType !== 'ALL' && r.roomType !== this.currentFilterType) return false;
-      if (this.currentFilterStatus !== 'ALL' && r.status !== this.currentFilterStatus) return false;
+      if (this.currentFilterCampus !== 'ALL') {
+        const matchId = r.campusId === this.currentFilterCampus;
+        const matchName = selectedCampus && norm(r.campusName) === norm(selectedCampus.name);
+        if (!matchId && !matchName) return false;
+      }
+      if (this.currentFilterZone !== 'ALL') {
+        const matchId = r.zoneId === this.currentFilterZone;
+        const matchName = selectedZone && norm(r.zoneName) === norm(selectedZone.name);
+        if (!matchId && !matchName) return false;
+      }
+      if (this.currentFilterType !== 'ALL') {
+        const roomTypeNorm = norm(r.roomType || 'Lý thuyết');
+        if (roomTypeNorm !== norm(this.currentFilterType)) return false;
+      }
+      if (this.currentFilterStatus !== 'ALL') {
+        const statusNorm = norm(r.status || 'Đang sử dụng');
+        if (statusNorm !== norm(this.currentFilterStatus)) return false;
+      }
 
       if (this.searchQuery) {
         const q = this.searchQuery.toLowerCase();
