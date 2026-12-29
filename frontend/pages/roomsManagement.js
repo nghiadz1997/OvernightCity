@@ -57,6 +57,7 @@ const RoomsManagementPage = {
     const facultyRoomsEl = document.getElementById('stat-r-faculty');
     const funcRoomsEl = document.getElementById('stat-r-func');
     const ktxRoomsEl = document.getElementById('stat-r-ktx');
+    const wcRoomsEl = document.getElementById('stat-r-wc');
     const totalPCsEl = document.getElementById('stat-r-pcs');
     const totalACsEl = document.getElementById('stat-r-acs');
     const dueACsEl = document.getElementById('stat-r-due-acs');
@@ -74,6 +75,7 @@ const RoomsManagementPage = {
     const facultyRooms = this.rooms.filter(r => r.roomType === 'Văn phòng khoa').length;
     const funcRooms = this.rooms.filter(r => r.roomType === 'Phòng chức năng').length;
     const ktxRooms = this.rooms.filter(r => r.roomType === 'Phòng KTX').length;
+    const wcRooms = this.rooms.filter(r => r.roomType === 'Nhà vệ sinh').length;
 
     const totalPCs = this.pcs.length;
 
@@ -111,6 +113,7 @@ const RoomsManagementPage = {
     if (facultyRoomsEl) facultyRoomsEl.innerText = facultyRooms;
     if (funcRoomsEl) funcRoomsEl.innerText = funcRooms;
     if (ktxRoomsEl) ktxRoomsEl.innerText = ktxRooms;
+    if (wcRoomsEl) wcRoomsEl.innerText = wcRooms;
     if (totalPCsEl) totalPCsEl.innerText = totalPCs;
     if (totalACsEl) totalACsEl.innerText = totalACs;
     if (dueACsEl) dueACsEl.innerText = dueACs;
@@ -270,6 +273,17 @@ const RoomsManagementPage = {
             </div>
           </div>
 
+          <!-- 7c. Nhà vệ sinh -->
+          <div class="bg-white p-4 rounded-2xl border border-teal-200 shadow-xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-restroom"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Nhà vệ sinh</p>
+              <h3 id="stat-r-wc" class="text-xl font-black text-teal-700">0</h3>
+            </div>
+          </div>
+
           <!-- 8. MÁY LẠNH (TỔNG) - MỤC YÊU CẦU MỚI -->
           <div class="bg-gradient-to-br from-sky-50 to-blue-50 p-4 rounded-2xl border border-sky-200 shadow-xs flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
@@ -365,6 +379,7 @@ const RoomsManagementPage = {
                 <option value="Phòng ghi danh">📝 Phòng ghi danh</option>
                 <option value="Phòng tư vấn tuyển sinh">🎓 Phòng tư vấn tuyển sinh</option>
                 <option value="Phòng KTX">🛏️ Phòng KTX</option>
+                <option value="Nhà vệ sinh">🚻 Nhà vệ sinh</option>
                 <option value="Phòng chức năng">⚙️ Phòng chức năng</option>
                 <option value="Phòng họp">🤝 Phòng họp</option>
                 <option value="Phòng hội thảo">🎤 Phòng hội thảo</option>
@@ -577,6 +592,9 @@ const RoomsManagementPage = {
       } else if (room.roomType === 'Phòng KTX') {
         typeBadge = 'bg-indigo-50 text-indigo-800 border-indigo-200 font-bold';
         typeIcon = '🛏️';
+      } else if (room.roomType === 'Nhà vệ sinh') {
+        typeBadge = 'bg-teal-50 text-teal-800 border-teal-200 font-bold';
+        typeIcon = '🚻';
       } else if (room.roomType === 'Phòng chức năng') {
         typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
         typeIcon = '⚙️';
@@ -2250,6 +2268,7 @@ const RoomsManagementPage = {
                   <option value="Phòng ghi danh" ${room?.roomType === 'Phòng ghi danh' ? 'selected' : ''}>📝 Phòng ghi danh</option>
                   <option value="Phòng tư vấn tuyển sinh" ${room?.roomType === 'Phòng tư vấn tuyển sinh' ? 'selected' : ''}>🎓 Phòng tư vấn tuyển sinh</option>
                   <option value="Phòng KTX" ${room?.roomType === 'Phòng KTX' ? 'selected' : ''}>🛏️ Phòng KTX</option>
+                  <option value="Nhà vệ sinh" ${room?.roomType === 'Nhà vệ sinh' ? 'selected' : ''}>🚻 Nhà vệ sinh</option>
                   <option value="Phòng chức năng" ${room?.roomType === 'Phòng chức năng' ? 'selected' : ''}>⚙️ Phòng chức năng</option>
                   <option value="Phòng họp" ${room?.roomType === 'Phòng họp' ? 'selected' : ''}>🤝 Phòng họp</option>
                   <option value="Phòng hội thảo" ${room?.roomType === 'Phòng hội thảo' ? 'selected' : ''}>🎤 Phòng hội thảo</option>
