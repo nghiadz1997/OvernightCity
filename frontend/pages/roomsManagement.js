@@ -886,13 +886,21 @@ const RoomsManagementPage = {
                     ${devices.map((dev, i) => {
                       const qty = Number(dev.quantity) || 0;
                       const isAC = dev.type === 'AC' || (dev.name && (dev.name.toLowerCase().includes('máy lạnh') || dev.name.toLowerCase().includes('điều hòa')));
+                      const hasMultiItems = Array.isArray(dev.items) && dev.items.length > 1;
                       
                       let statusBadge = 'bg-emerald-100 text-emerald-800';
                       if (dev.status === 'Cần bảo trì' || dev.status === 'Hư hỏng') statusBadge = 'bg-rose-100 text-rose-700 font-black';
                       else if (dev.status === 'Đang sửa chữa') statusBadge = 'bg-amber-100 text-amber-800 font-bold';
 
+                      const renderItemStatusBadge = (st) => {
+                        let cls = 'bg-emerald-100 text-emerald-800';
+                        if (st === 'Cần bảo trì' || st === 'Hư hỏng') cls = 'bg-rose-100 text-rose-700 font-black';
+                        else if (st === 'Đang sửa chữa') cls = 'bg-amber-100 text-amber-800 font-bold';
+                        return `<span class="px-2 py-0.5 rounded-full text-[10px] ${cls}">${st || 'Tốt'}</span>`;
+                      };
+
                       return `
-                        <tr class="hover:bg-slate-50">
+                        <tr class="hover:bg-slate-50 align-top">
                           <td class="py-2.5 px-3 text-center text-slate-400 font-bold">${i + 1}</td>
                           <td class="py-2.5 px-4 font-black text-slate-900">
                             <div class="flex items-center gap-1.5">
@@ -900,15 +908,27 @@ const RoomsManagementPage = {
                               <span>${dev.name}</span>
                             </div>
                           </td>
-                          <td class="py-2.5 px-3 font-bold text-indigo-700 text-[11px]">${dev.brand || '---'}</td>
+                          <td class="py-2.5 px-3 font-bold text-indigo-700 text-[11px]">
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map((it, idx) => `<div class="leading-tight"><span class="text-[10px] text-slate-400 font-mono mr-1">#${idx + 1}</span>${it.brand || '---'}</div>`).join('')}</div>`
+                              : (dev.brand || '---')}
+                          </td>
                           <td class="py-2.5 px-3 text-center font-black ${qty > 0 ? 'text-blue-700 text-sm' : 'text-slate-300'}">${qty}</td>
                           <td class="py-2.5 px-3 text-center text-slate-600 font-semibold">${dev.unit || 'Bộ'}</td>
-                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${dev.assetCode || '---'}</td>
-                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${dev.serialNumber || '---'}</td>
+                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map((it, idx) => `<div class="leading-tight"><span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>${it.assetCode || '---'}</div>`).join('')}</div>`
+                              : (dev.assetCode || '---')}
+                          </td>
+                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map((it, idx) => `<div class="leading-tight"><span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>${it.serialNumber || '---'}</div>`).join('')}</div>`
+                              : (dev.serialNumber || '---')}
+                          </td>
                           <td class="py-2.5 px-3 text-center">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] ${statusBadge}">
-                              ${dev.status || 'Tốt'}
-                            </span>
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map(it => `<div>${renderItemStatusBadge(it.status)}</div>`).join('')}</div>`
+                              : `<span class="px-2 py-0.5 rounded-full text-[10px] ${statusBadge}">${dev.status || 'Tốt'}</span>`}
                           </td>
                           <td class="py-2.5 px-3 text-center whitespace-nowrap">
                             ${isAC ? `
@@ -1755,29 +1775,33 @@ const RoomsManagementPage = {
                 </tr>
               </thead>
               <tbody id="rd-devices-tbody" class="divide-y divide-slate-100 font-medium">
-                ${devices.map((dev, i) => `
-                  <tr class="hover:bg-slate-50" data-dev-id="${dev.id}">
+                ${devices.map((dev, i) => {
+                  const qty = Number(dev.quantity) || 0;
+                  const isMulti = qty > 1;
+                  const items = Array.isArray(dev.items) ? dev.items : [];
+                  return `
+                  <tr class="dev-main-row hover:bg-slate-50" data-dev-id="${dev.id}">
                     <td class="py-2.5 px-2 text-center text-slate-400 font-bold">${i + 1}</td>
                     <td class="py-2.5 px-3">
                       <input type="text" class="dev-input-name w-full p-1 bg-transparent font-extrabold text-slate-900 border-b border-transparent focus:border-blue-500 focus:bg-white rounded" value="${dev.name}">
                     </td>
                     <td class="py-2.5 px-3">
-                      <input type="text" class="dev-input-brand w-full p-1 bg-transparent font-bold text-indigo-700 border-b border-transparent focus:border-blue-500 focus:bg-white rounded placeholder-slate-300" placeholder="Hãng (VD: Dell, HP, Daikin...)" value="${dev.brand || ''}">
+                      <input type="text" class="dev-input-brand w-full p-1 bg-transparent font-bold text-indigo-700 border-b border-transparent focus:border-blue-500 focus:bg-white rounded placeholder-slate-300 ${isMulti ? 'opacity-50 pointer-events-none' : ''}" placeholder="${isMulti ? 'Nhập ở từng dòng bên dưới' : 'Hãng (VD: Dell, HP, Daikin...)'}" value="${isMulti ? '' : (dev.brand || '')}" ${isMulti ? 'disabled' : ''}>
                     </td>
                     <td class="py-2.5 px-2 text-center">
-                      <input type="number" min="0" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="${dev.quantity || 0}">
+                      <input type="number" min="0" max="100" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="${qty}" oninput="RoomsManagementPage.handleDeviceQtyChange(this)" onchange="RoomsManagementPage.handleDeviceQtyChange(this)">
                     </td>
                     <td class="py-2.5 px-2 text-center">
                       <input type="text" class="dev-input-unit w-14 text-center font-semibold text-slate-600 p-1 bg-transparent border-b border-transparent focus:border-blue-500" value="${dev.unit || 'Bộ'}">
                     </td>
                     <td class="py-2.5 px-3">
-                      <input type="text" class="dev-input-asset w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300" placeholder="Mã TS..." value="${dev.assetCode || ''}">
+                      <input type="text" class="dev-input-asset w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300 ${isMulti ? 'opacity-50 pointer-events-none' : ''}" placeholder="${isMulti ? 'Nhập bên dưới...' : 'Mã TS...'}" value="${isMulti ? '' : (dev.assetCode || '')}" ${isMulti ? 'disabled' : ''}>
                     </td>
                     <td class="py-2.5 px-3">
-                      <input type="text" class="dev-input-serial w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300" placeholder="Serial..." value="${dev.serialNumber || ''}">
+                      <input type="text" class="dev-input-serial w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300 ${isMulti ? 'opacity-50 pointer-events-none' : ''}" placeholder="${isMulti ? 'Nhập bên dưới...' : 'Serial...'}" value="${isMulti ? '' : (dev.serialNumber || '')}" ${isMulti ? 'disabled' : ''}>
                     </td>
                     <td class="py-2.5 px-3">
-                      <select class="dev-input-status p-1 bg-white border border-slate-200 rounded-lg font-bold text-[11px] ${dev.status === 'Cần bảo trì' || dev.status === 'Hư hỏng' ? 'text-rose-600' : 'text-slate-800'}">
+                      <select class="dev-input-status p-1 bg-white border border-slate-200 rounded-lg font-bold text-[11px] ${dev.status === 'Cần bảo trì' || dev.status === 'Hư hỏng' ? 'text-rose-600' : 'text-slate-800'} ${isMulti ? 'opacity-50 pointer-events-none' : ''}" ${isMulti ? 'disabled' : ''}>
                         <option value="Tốt" ${dev.status === 'Tốt' ? 'selected' : ''}>Tốt</option>
                         <option value="Đang sử dụng" ${dev.status === 'Đang sử dụng' ? 'selected' : ''}>Đang sử dụng</option>
                         <option value="Cần bảo trì" ${dev.status === 'Cần bảo trì' ? 'selected' : ''}>Cần bảo trì</option>
@@ -1787,12 +1811,14 @@ const RoomsManagementPage = {
                       </select>
                     </td>
                     <td class="py-2.5 px-2 text-center">
-                      <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="this.closest('tr').remove()">
+                      <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="RoomsManagementPage.removeDeviceRow(this)">
                         <i class="fa-solid fa-trash-can"></i>
                       </button>
                     </td>
                   </tr>
-                `).join('')}
+                  ${isMulti ? this.renderDeviceSubRowsHtml(dev.id, qty, items, dev) : ''}
+                `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -1812,15 +1838,167 @@ const RoomsManagementPage = {
     document.body.appendChild(modal);
   },
 
+  renderDeviceSubRowsHtml(devId, qty, existingItems = [], fallback = {}) {
+    const count = Math.min(Math.max(Number(qty) || 0, 0), 100);
+    if (count <= 1) return '';
+
+    const rowsHtml = [];
+    for (let idx = 0; idx < count; idx++) {
+      const item = existingItems[idx] || (idx === 0 ? {
+        brand: fallback.brand || '',
+        assetCode: fallback.assetCode || '',
+        serialNumber: fallback.serialNumber || '',
+        status: fallback.status || 'Tốt'
+      } : {});
+      const st = item.status || 'Tốt';
+      rowsHtml.push(`
+        <div class="dev-sub-item grid grid-cols-12 gap-2 items-center py-1.5 px-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+          <div class="col-span-2 sm:col-span-1 text-[11px] font-black text-teal-700 bg-teal-50 border border-teal-200 rounded-lg py-1 text-center">
+            #${idx + 1}
+          </div>
+          <div class="col-span-10 sm:col-span-3">
+            <input type="text" class="dev-sub-brand w-full p-1.5 text-[11px] font-bold text-indigo-700 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500" placeholder="Hãng / Model #${idx + 1}" value="${item.brand || ''}">
+          </div>
+          <div class="col-span-6 sm:col-span-3">
+            <input type="text" class="dev-sub-asset w-full p-1.5 text-[11px] font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500" placeholder="Mã tài sản #${idx + 1}" value="${item.assetCode || ''}">
+          </div>
+          <div class="col-span-6 sm:col-span-3">
+            <input type="text" class="dev-sub-serial w-full p-1.5 text-[11px] font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500" placeholder="Số Serial #${idx + 1}" value="${item.serialNumber || ''}">
+          </div>
+          <div class="col-span-12 sm:col-span-2">
+            <select class="dev-sub-status w-full p-1.5 text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg focus:bg-white ${st === 'Cần bảo trì' || st === 'Hư hỏng' ? 'text-rose-600' : 'text-slate-800'}">
+              <option value="Tốt" ${st === 'Tốt' ? 'selected' : ''}>Tốt</option>
+              <option value="Đang sử dụng" ${st === 'Đang sử dụng' ? 'selected' : ''}>Đang sử dụng</option>
+              <option value="Cần bảo trì" ${st === 'Cần bảo trì' ? 'selected' : ''}>Cần bảo trì</option>
+              <option value="Hư hỏng" ${st === 'Hư hỏng' ? 'selected' : ''}>Hư hỏng</option>
+              <option value="Đang sửa chữa" ${st === 'Đang sửa chữa' ? 'selected' : ''}>Đang sửa chữa</option>
+              <option value="Thanh lý" ${st === 'Thanh lý' ? 'selected' : ''}>Thanh lý</option>
+            </select>
+          </div>
+        </div>
+      `);
+    }
+
+    return `
+      <tr class="dev-items-row bg-teal-50/40" data-parent-dev-id="${devId}">
+        <td colspan="9" class="p-3 pl-8 border-t border-teal-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold text-teal-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-ol"></i>
+              <span>Chi tiết từng thiết bị (${count} cái):</span>
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            ${rowsHtml.join('')}
+          </div>
+        </td>
+      </tr>
+    `;
+  },
+
+  handleDeviceQtyChange(qtyInput) {
+    const mainRow = qtyInput.closest('tr.dev-main-row');
+    if (!mainRow) return;
+    const devId = mainRow.getAttribute('data-dev-id');
+    const tbody = mainRow.closest('tbody');
+    if (!tbody || !devId) return;
+
+    const rawQty = Number(qtyInput.value) || 0;
+    const qty = Math.min(Math.max(rawQty, 0), 100);
+    const existingSubRow = tbody.querySelector(`tr.dev-items-row[data-parent-dev-id="${devId}"]`);
+
+    // Thu thập dữ liệu đang nhập trong các dòng con (nếu có) để không bị mất khi đổi số lượng
+    const existingItems = [];
+    if (existingSubRow) {
+      existingSubRow.querySelectorAll('.dev-sub-item').forEach(itemEl => {
+        existingItems.push({
+          brand: itemEl.querySelector('.dev-sub-brand')?.value || '',
+          assetCode: itemEl.querySelector('.dev-sub-asset')?.value || '',
+          serialNumber: itemEl.querySelector('.dev-sub-serial')?.value || '',
+          status: itemEl.querySelector('.dev-sub-status')?.value || 'Tốt'
+        });
+      });
+    }
+
+    const brandInput = mainRow.querySelector('.dev-input-brand');
+    const assetInput = mainRow.querySelector('.dev-input-asset');
+    const serialInput = mainRow.querySelector('.dev-input-serial');
+    const statusSelect = mainRow.querySelector('.dev-input-status');
+
+    if (qty > 1) {
+      const fallback = {
+        brand: brandInput?.value || '',
+        assetCode: assetInput?.value || '',
+        serialNumber: serialInput?.value || '',
+        status: statusSelect?.value || 'Tốt'
+      };
+      if (existingSubRow) existingSubRow.remove();
+
+      const tempTable = document.createElement('tbody');
+      tempTable.innerHTML = this.renderDeviceSubRowsHtml(devId, qty, existingItems, fallback);
+      const newSubRow = tempTable.firstElementChild;
+      if (newSubRow) mainRow.after(newSubRow);
+
+      [brandInput, assetInput, serialInput, statusSelect].forEach(el => {
+        if (!el) return;
+        el.disabled = true;
+        el.classList.add('opacity-50', 'pointer-events-none');
+      });
+      if (brandInput) {
+        brandInput.value = '';
+        brandInput.placeholder = 'Nhập ở từng dòng bên dưới';
+      }
+      if (assetInput) {
+        assetInput.value = '';
+        assetInput.placeholder = 'Nhập bên dưới...';
+      }
+      if (serialInput) {
+        serialInput.value = '';
+        serialInput.placeholder = 'Nhập bên dưới...';
+      }
+    } else {
+      if (existingSubRow) {
+        // Nếu giảm từ >1 về 1, giữ lại thông tin của dòng #1 vào dòng chính
+        if (existingItems[0]) {
+          if (brandInput) brandInput.value = existingItems[0].brand || '';
+          if (assetInput) assetInput.value = existingItems[0].assetCode || '';
+          if (serialInput) serialInput.value = existingItems[0].serialNumber || '';
+          if (statusSelect) statusSelect.value = existingItems[0].status || 'Tốt';
+        }
+        existingSubRow.remove();
+      }
+      [brandInput, assetInput, serialInput, statusSelect].forEach(el => {
+        if (!el) return;
+        el.disabled = false;
+        el.classList.remove('opacity-50', 'pointer-events-none');
+      });
+      if (brandInput) brandInput.placeholder = 'Hãng (VD: Dell, HP, Daikin...)';
+      if (assetInput) assetInput.placeholder = 'Mã TS...';
+      if (serialInput) serialInput.placeholder = 'Serial...';
+    }
+  },
+
+  removeDeviceRow(btn) {
+    const mainRow = btn.closest('tr.dev-main-row');
+    if (!mainRow) return;
+    const devId = mainRow.getAttribute('data-dev-id');
+    const tbody = mainRow.closest('tbody');
+    if (tbody && devId) {
+      const subRow = tbody.querySelector(`tr.dev-items-row[data-parent-dev-id="${devId}"]`);
+      if (subRow) subRow.remove();
+    }
+    mainRow.remove();
+  },
+
   addCustomDeviceRow(roomId) {
     const tbody = document.getElementById('rd-devices-tbody');
     if (!tbody) return;
 
-    const rowCount = tbody.querySelectorAll('tr').length + 1;
+    const rowCount = tbody.querySelectorAll('tr.dev-main-row').length + 1;
     const newId = 'dev_custom_' + Date.now();
 
     const tr = document.createElement('tr');
-    tr.className = 'hover:bg-slate-50 animate-fade-in';
+    tr.className = 'dev-main-row hover:bg-slate-50 animate-fade-in';
     tr.setAttribute('data-dev-id', newId);
     tr.innerHTML = `
       <td class="py-2.5 px-2 text-center text-slate-400 font-bold">${rowCount}</td>
@@ -1831,7 +2009,7 @@ const RoomsManagementPage = {
         <input type="text" class="dev-input-brand w-full p-1 bg-white font-bold text-indigo-700 border border-slate-200 rounded focus:border-blue-500" placeholder="Hãng (VD: Dell, HP...)">
       </td>
       <td class="py-2.5 px-2 text-center">
-        <input type="number" min="1" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="1">
+        <input type="number" min="0" max="100" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="1" oninput="RoomsManagementPage.handleDeviceQtyChange(this)" onchange="RoomsManagementPage.handleDeviceQtyChange(this)">
       </td>
       <td class="py-2.5 px-2 text-center">
         <input type="text" class="dev-input-unit w-14 text-center font-semibold text-slate-600 p-1 bg-transparent border-b border-transparent focus:border-blue-500" value="Cái">
@@ -1853,7 +2031,7 @@ const RoomsManagementPage = {
         </select>
       </td>
       <td class="py-2.5 px-2 text-center">
-        <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="this.closest('tr').remove()">
+        <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="RoomsManagementPage.removeDeviceRow(this)">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       </td>
@@ -1865,21 +2043,49 @@ const RoomsManagementPage = {
     const tbody = document.getElementById('rd-devices-tbody');
     if (!tbody) return;
 
-    const rows = tbody.querySelectorAll('tr');
+    const existingRoom = this.rooms.find(r => r.id === roomId);
+    const existingDevicesMap = new Map((existingRoom?.devices || []).map(d => [d.id, d]));
+
+    const rows = tbody.querySelectorAll('tr.dev-main-row');
     const devicesList = [];
 
     rows.forEach(r => {
       const devId = r.getAttribute('data-dev-id') || ('dev_' + Date.now());
+      const prevDev = existingDevicesMap.get(devId) || {};
       const name = r.querySelector('.dev-input-name')?.value.trim();
-      const brand = r.querySelector('.dev-input-brand')?.value.trim() || '';
       const qty = Number(r.querySelector('.dev-input-qty')?.value) || 0;
       const unit = r.querySelector('.dev-input-unit')?.value.trim() || 'Bộ';
-      const assetCode = r.querySelector('.dev-input-asset')?.value.trim() || '';
-      const serialNumber = r.querySelector('.dev-input-serial')?.value.trim() || '';
-      const status = r.querySelector('.dev-input-status')?.value || 'Tốt';
+
+      let brand = r.querySelector('.dev-input-brand')?.value.trim() || '';
+      let assetCode = r.querySelector('.dev-input-asset')?.value.trim() || '';
+      let serialNumber = r.querySelector('.dev-input-serial')?.value.trim() || '';
+      let status = r.querySelector('.dev-input-status')?.value || 'Tốt';
+      let items = [];
+
+      const subRow = tbody.querySelector(`tr.dev-items-row[data-parent-dev-id="${devId}"]`);
+      if (qty > 1 && subRow) {
+        subRow.querySelectorAll('.dev-sub-item').forEach(itemEl => {
+          items.push({
+            brand: itemEl.querySelector('.dev-sub-brand')?.value.trim() || '',
+            assetCode: itemEl.querySelector('.dev-sub-asset')?.value.trim() || '',
+            serialNumber: itemEl.querySelector('.dev-sub-serial')?.value.trim() || '',
+            status: itemEl.querySelector('.dev-sub-status')?.value || 'Tốt'
+          });
+        });
+
+        const uniqueBrands = [...new Set(items.map(it => it.brand).filter(Boolean))];
+        const allAssets = items.map(it => it.assetCode).filter(Boolean);
+        const allSerials = items.map(it => it.serialNumber).filter(Boolean);
+        const hasIssue = items.find(it => ['Hư hỏng', 'Cần bảo trì', 'Đang sửa chữa'].includes(it.status));
+
+        brand = uniqueBrands.join(', ');
+        assetCode = allAssets.join(', ');
+        serialNumber = allSerials.join(', ');
+        status = hasIssue ? hasIssue.status : (items[0]?.status || 'Tốt');
+      }
 
       if (name) {
-        devicesList.push({
+        const devObj = {
           id: devId,
           name: name,
           brand: brand,
@@ -1887,8 +2093,13 @@ const RoomsManagementPage = {
           unit: unit,
           assetCode: assetCode,
           serialNumber: serialNumber,
-          status: status
-        });
+          status: status,
+          items: items
+        };
+        if (prevDev.type) devObj.type = prevDev.type;
+        if (prevDev.maintenanceHistory) devObj.maintenanceHistory = prevDev.maintenanceHistory;
+        if (prevDev.maintenanceSchedule) devObj.maintenanceSchedule = prevDev.maintenanceSchedule;
+        devicesList.push(devObj);
       }
     });
 
