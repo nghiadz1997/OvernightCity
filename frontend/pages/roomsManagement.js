@@ -340,6 +340,7 @@ const RoomsManagementPage = {
             <div>
               <select id="room-type-filter" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500" onchange="RoomsManagementPage.handleTypeFilter(this.value)">
                 <option value="ALL">-- Tất cả loại phòng --</option>
+                <option value="Ban giám hiệu">👑 Ban giám hiệu</option>
                 <option value="Lý thuyết">Lý thuyết</option>
                 <option value="Thực hành">Thực hành</option>
                 <option value="Văn phòng khoa">Văn phòng khoa</option>
@@ -464,7 +465,7 @@ const RoomsManagementPage = {
     const today = new Date().toISOString().split('T')[0];
 
     return filtered.map((room, index) => {
-      const isFacultyOrFunction = room.roomType === 'Văn phòng khoa' || room.roomType === 'Phòng chức năng' || room.roomType === 'Phòng máy';
+      const isFacultyOrFunction = room.roomType === 'Ban giám hiệu' || room.roomType === 'Văn phòng khoa' || room.roomType === 'Phòng chức năng' || room.roomType === 'Phòng máy';
       const devCount = (room.devices || []).reduce((sum, d) => sum + (Number(d.quantity) || 0), 0);
       const roomPcs = this.pcs.filter(p => p.roomId === room.id);
       const pcCount = roomPcs.length;
@@ -491,7 +492,8 @@ const RoomsManagementPage = {
 
       // Badge loại phòng
       let typeBadge = '';
-      if (room.roomType === 'Lý thuyết') typeBadge = 'bg-cyan-50 text-cyan-800 border-cyan-200';
+      if (room.roomType === 'Ban giám hiệu') typeBadge = 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-900 border-amber-300 font-black shadow-2xs';
+      else if (room.roomType === 'Lý thuyết') typeBadge = 'bg-cyan-50 text-cyan-800 border-cyan-200';
       else if (room.roomType === 'Thực hành') typeBadge = 'bg-purple-50 text-purple-800 border-purple-200';
       else if (room.roomType === 'Văn phòng khoa') typeBadge = 'bg-amber-50 text-amber-800 border-amber-200 font-black';
       else if (room.roomType === 'Phòng chức năng') typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
@@ -537,7 +539,7 @@ const RoomsManagementPage = {
           <!-- 5. LOẠI PHÒNG -->
           <td class="py-3.5 px-3 whitespace-nowrap">
             <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${typeBadge}">
-              ${room.roomType || 'Lý thuyết'}
+              ${room.roomType === 'Ban giám hiệu' ? '👑 Ban giám hiệu' : (room.roomType || 'Lý thuyết')}
             </span>
           </td>
 
@@ -1927,6 +1929,7 @@ const RoomsManagementPage = {
               <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Loại phòng <span class="text-rose-500">*</span>:</label>
                 <select id="rf-type" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500" required>
+                  <option value="Ban giám hiệu" ${room?.roomType === 'Ban giám hiệu' ? 'selected' : ''}>👑 Ban giám hiệu</option>
                   <option value="Lý thuyết" ${room?.roomType === 'Lý thuyết' ? 'selected' : ''}>Lý thuyết</option>
                   <option value="Thực hành" ${room?.roomType === 'Thực hành' ? 'selected' : ''}>Thực hành</option>
                   <option value="Văn phòng khoa" ${room?.roomType === 'Văn phòng khoa' ? 'selected' : ''}>Văn phòng khoa</option>
