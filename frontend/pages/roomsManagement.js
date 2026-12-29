@@ -424,8 +424,21 @@ const RoomsManagementPage = {
     `;
   },
 
+  getFloorSortRank(room) {
+    const floorStr = (room.floor || '').toLowerCase().trim();
+    if (floorStr.includes('trệt') || floorStr === '0' || floorStr === 'tầng 0') return 0;
+    const floorMatch = floorStr.match(/\d+/);
+    if (floorMatch) return parseInt(floorMatch[0], 10);
+
+    // Fallback suy từ tên phòng / mã phòng kiểu A0.1, A1.1, B2.3
+    const nameMatch = `${room.roomName || ''} ${room.roomCode || ''}`.match(/[a-zA-Z]?(\d+)\.\d+/);
+    if (nameMatch) return parseInt(nameMatch[1], 10);
+
+    return 999;
+  },
+
   getFilteredRooms() {
-    return this.rooms.filter(r => {
+    const filtered = this.rooms.filter(r => {
       if (this.currentFilterCampus !== 'ALL' && r.campusId !== this.currentFilterCampus) return false;
       if (this.currentFilterZone !== 'ALL' && r.zoneId !== this.currentFilterZone) return false;
       if (this.currentFilterType !== 'ALL' && r.roomType !== this.currentFilterType) return false;
@@ -441,6 +454,23 @@ const RoomsManagementPage = {
       }
 
       return true;
+    });
+
+    // Sắp xếp từ dưới lên trên: Cơ sở -> Khu vực -> Tầng (Trệt, 1, 2...) -> Tên phòng (A0.1 -> A1.1 -> A2.1...) -> Mã phòng
+    return filtered.sort((a, b) => {
+      const cmpCampus = (a.campusName || '').localeCompare(b.campusName || '', 'vi', { numeric: true, sensitivity: 'base' });
+      if (cmpCampus !== 0) return cmpCampus;
+
+      const cmpZone = (a.zoneName || '').localeCompare(b.zoneName || '', 'vi', { numeric: true, sensitivity: 'base' });
+      if (cmpZone !== 0) return cmpZone;
+
+      const floorDiff = this.getFloorSortRank(a) - this.getFloorSortRank(b);
+      if (floorDiff !== 0) return floorDiff;
+
+      const cmpName = (a.roomName || '').localeCompare(b.roomName || '', 'vi', { numeric: true, sensitivity: 'base' });
+      if (cmpName !== 0) return cmpName;
+
+      return (a.roomCode || '').localeCompare(b.roomCode || '', 'vi', { numeric: true, sensitivity: 'base' });
     });
   },
 
