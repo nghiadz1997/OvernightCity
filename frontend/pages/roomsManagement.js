@@ -71,7 +71,7 @@ const RoomsManagementPage = {
     const theoryRooms = this.rooms.filter(r => r.roomType === 'Lý thuyết').length;
     const practiceRooms = this.rooms.filter(r => r.roomType === 'Thực hành').length;
     const facultyRooms = this.rooms.filter(r => r.roomType === 'Văn phòng khoa').length;
-    const funcRooms = this.rooms.filter(r => r.roomType === 'Phòng chức năng' || r.roomType === 'Phòng họp' || r.roomType === 'Phòng hội thảo').length;
+    const funcRooms = this.rooms.filter(r => r.roomType === 'Phòng chức năng').length;
 
     const totalPCs = this.pcs.length;
 
