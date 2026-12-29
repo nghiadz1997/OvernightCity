@@ -3036,8 +3036,28 @@ const ApiService = {
       { id: 'dev_7', name: 'Ghế', type: 'FURNITURE', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
       { id: 'dev_8', name: 'Màn chiếu', type: 'SCREEN', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
       { id: 'dev_9', name: 'Máy in', type: 'PRINTER', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
-      { id: 'dev_10', name: 'Máy scan', type: 'SCANNER', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' }
+      { id: 'dev_10', name: 'Máy scan', type: 'SCANNER', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
+      { id: 'dev_11', name: 'Quạt treo tường', type: 'FAN', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
+      { id: 'dev_12', name: 'Bóng đèn', type: 'LIGHT', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
+      { id: 'dev_13', name: 'Quạt trần', type: 'FAN', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' },
+      { id: 'dev_14', name: 'Giường', type: 'FURNITURE', quantity: 0, unit: 'Cái', assetCode: '', serialNumber: '', status: 'Tốt', inUseDate: '', purchaseDate: '', manager: '', notes: '' }
     ];
+  },
+
+  mergeDefaultRoomDevices(existingDevices) {
+    const defaults = this.getDefaultRoomDevices();
+    if (!Array.isArray(existingDevices) || existingDevices.length === 0) {
+      return defaults;
+    }
+    const merged = [...existingDevices];
+    const existingIds = new Set(existingDevices.map(d => d.id));
+    const existingNames = new Set(existingDevices.map(d => (d.name || '').trim().toLowerCase()));
+    for (const def of defaults) {
+      if (!existingIds.has(def.id) && !existingNames.has(def.name.trim().toLowerCase())) {
+        merged.push(def);
+      }
+    }
+    return merged;
   },
 
   async addACMaintenanceLog(roomId, deviceId, logData) {

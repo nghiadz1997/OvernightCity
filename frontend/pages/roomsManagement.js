@@ -750,7 +750,7 @@ const RoomsManagementPage = {
     const container = document.getElementById('rooms-modal-container');
     if (!container) return;
 
-    const devices = room.devices || ApiService.getDefaultRoomDevices();
+    const devices = ApiService.mergeDefaultRoomDevices(room.devices);
     const roomPcs = this.pcs.filter(p => p.roomId === room.id);
 
     // Thống kê PC
@@ -1745,7 +1745,7 @@ const RoomsManagementPage = {
     const room = this.rooms.find(r => r.id === roomId);
     if (!room) return;
 
-    const devices = room.devices || ApiService.getDefaultRoomDevices();
+    const devices = ApiService.mergeDefaultRoomDevices(room.devices);
     const container = document.getElementById('rooms-modal-container');
     if (!container) return;
 
