@@ -885,8 +885,8 @@ const RoomsManagementPage = {
               </div>
 
               <!-- Bảng thiết bị dạng Readonly -->
-              <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-                <table class="w-full text-left text-xs border-collapse">
+              <div class="border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
+                <table class="w-full min-w-[760px] text-left text-xs border-collapse">
                   <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-500 border-b border-slate-200">
                     <tr>
                       <th class="py-3 px-3 text-center w-10">STT</th>
@@ -1777,8 +1777,8 @@ const RoomsManagementPage = {
             </button>
           </div>
 
-          <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-            <table class="w-full text-left text-xs border-collapse">
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
+            <table class="w-full min-w-[780px] text-left text-xs border-collapse">
               <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-500 border-b border-slate-200">
                 <tr>
                   <th class="py-2.5 px-2 text-center w-10">STT</th>
