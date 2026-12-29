@@ -341,15 +341,15 @@ const RoomsManagementPage = {
               <select id="room-type-filter" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500" onchange="RoomsManagementPage.handleTypeFilter(this.value)">
                 <option value="ALL">-- Tất cả loại phòng --</option>
                 <option value="Ban giám hiệu">👑 Ban giám hiệu</option>
-                <option value="Lý thuyết">Lý thuyết</option>
-                <option value="Thực hành">Thực hành</option>
-                <option value="Văn phòng khoa">Văn phòng khoa</option>
-                <option value="Phòng chức năng">Phòng chức năng</option>
-                <option value="Phòng họp">Phòng họp</option>
-                <option value="Phòng hội thảo">Phòng hội thảo</option>
-                <option value="Phòng kho">Phòng kho</option>
-                <option value="Phòng máy">Phòng máy</option>
-                <option value="Khác">Khác</option>
+                <option value="Lý thuyết">📖 Lý thuyết</option>
+                <option value="Thực hành">🔬 Thực hành</option>
+                <option value="Văn phòng khoa">🏢 Văn phòng khoa</option>
+                <option value="Phòng chức năng">⚙️ Phòng chức năng</option>
+                <option value="Phòng họp">🤝 Phòng họp</option>
+                <option value="Phòng hội thảo">🎤 Phòng hội thảo</option>
+                <option value="Phòng kho">📦 Phòng kho</option>
+                <option value="Phòng máy">💻 Phòng máy</option>
+                <option value="Khác">📌 Khác</option>
               </select>
             </div>
 
@@ -492,12 +492,38 @@ const RoomsManagementPage = {
 
       // Badge loại phòng
       let typeBadge = '';
-      if (room.roomType === 'Ban giám hiệu') typeBadge = 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-900 border-amber-300 font-black shadow-2xs';
-      else if (room.roomType === 'Lý thuyết') typeBadge = 'bg-cyan-50 text-cyan-800 border-cyan-200';
-      else if (room.roomType === 'Thực hành') typeBadge = 'bg-purple-50 text-purple-800 border-purple-200';
-      else if (room.roomType === 'Văn phòng khoa') typeBadge = 'bg-amber-50 text-amber-800 border-amber-200 font-black';
-      else if (room.roomType === 'Phòng chức năng') typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
-      else typeBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+      let typeIcon = '📌';
+      if (room.roomType === 'Ban giám hiệu') {
+        typeBadge = 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-900 border-amber-300 font-black shadow-2xs';
+        typeIcon = '👑';
+      } else if (room.roomType === 'Lý thuyết') {
+        typeBadge = 'bg-cyan-50 text-cyan-800 border-cyan-200';
+        typeIcon = '📖';
+      } else if (room.roomType === 'Thực hành') {
+        typeBadge = 'bg-purple-50 text-purple-800 border-purple-200';
+        typeIcon = '🔬';
+      } else if (room.roomType === 'Văn phòng khoa') {
+        typeBadge = 'bg-amber-50 text-amber-800 border-amber-200 font-black';
+        typeIcon = '🏢';
+      } else if (room.roomType === 'Phòng chức năng') {
+        typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
+        typeIcon = '⚙️';
+      } else if (room.roomType === 'Phòng họp') {
+        typeBadge = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        typeIcon = '🤝';
+      } else if (room.roomType === 'Phòng hội thảo') {
+        typeBadge = 'bg-pink-50 text-pink-800 border-pink-200';
+        typeIcon = '🎤';
+      } else if (room.roomType === 'Phòng kho') {
+        typeBadge = 'bg-orange-50 text-orange-800 border-orange-200';
+        typeIcon = '📦';
+      } else if (room.roomType === 'Phòng máy') {
+        typeBadge = 'bg-blue-50 text-blue-800 border-blue-200 font-bold';
+        typeIcon = '💻';
+      } else {
+        typeBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+        typeIcon = '📌';
+      }
 
       // Badge tình trạng
       let statusBadge = '';
@@ -538,8 +564,9 @@ const RoomsManagementPage = {
 
           <!-- 5. LOẠI PHÒNG -->
           <td class="py-3.5 px-3 whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${typeBadge}">
-              ${room.roomType === 'Ban giám hiệu' ? '👑 Ban giám hiệu' : (room.roomType || 'Lý thuyết')}
+            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border inline-flex items-center gap-1 ${typeBadge}">
+              <span>${typeIcon}</span>
+              <span>${room.roomType || 'Lý thuyết'}</span>
             </span>
           </td>
 
@@ -1930,21 +1957,32 @@ const RoomsManagementPage = {
                 <label class="block font-bold text-slate-700">Loại phòng <span class="text-rose-500">*</span>:</label>
                 <select id="rf-type" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500" required>
                   <option value="Ban giám hiệu" ${room?.roomType === 'Ban giám hiệu' ? 'selected' : ''}>👑 Ban giám hiệu</option>
-                  <option value="Lý thuyết" ${room?.roomType === 'Lý thuyết' ? 'selected' : ''}>Lý thuyết</option>
-                  <option value="Thực hành" ${room?.roomType === 'Thực hành' ? 'selected' : ''}>Thực hành</option>
-                  <option value="Văn phòng khoa" ${room?.roomType === 'Văn phòng khoa' ? 'selected' : ''}>Văn phòng khoa</option>
-                  <option value="Phòng chức năng" ${room?.roomType === 'Phòng chức năng' ? 'selected' : ''}>Phòng chức năng</option>
-                  <option value="Phòng họp" ${room?.roomType === 'Phòng họp' ? 'selected' : ''}>Phòng họp</option>
-                  <option value="Phòng hội thảo" ${room?.roomType === 'Phòng hội thảo' ? 'selected' : ''}>Phòng hội thảo</option>
-                  <option value="Phòng kho" ${room?.roomType === 'Phòng kho' ? 'selected' : ''}>Phòng kho</option>
-                  <option value="Phòng máy" ${room?.roomType === 'Phòng máy' ? 'selected' : ''}>Phòng máy</option>
-                  <option value="Khác" ${room?.roomType === 'Khác' ? 'selected' : ''}>Khác</option>
+                  <option value="Lý thuyết" ${room?.roomType === 'Lý thuyết' ? 'selected' : ''}>📖 Lý thuyết</option>
+                  <option value="Thực hành" ${room?.roomType === 'Thực hành' ? 'selected' : ''}>🔬 Thực hành</option>
+                  <option value="Văn phòng khoa" ${room?.roomType === 'Văn phòng khoa' ? 'selected' : ''}>🏢 Văn phòng khoa</option>
+                  <option value="Phòng chức năng" ${room?.roomType === 'Phòng chức năng' ? 'selected' : ''}>⚙️ Phòng chức năng</option>
+                  <option value="Phòng họp" ${room?.roomType === 'Phòng họp' ? 'selected' : ''}>🤝 Phòng họp</option>
+                  <option value="Phòng hội thảo" ${room?.roomType === 'Phòng hội thảo' ? 'selected' : ''}>🎤 Phòng hội thảo</option>
+                  <option value="Phòng kho" ${room?.roomType === 'Phòng kho' ? 'selected' : ''}>📦 Phòng kho</option>
+                  <option value="Phòng máy" ${room?.roomType === 'Phòng máy' ? 'selected' : ''}>💻 Phòng máy</option>
+                  <option value="Khác" ${room?.roomType === 'Khác' ? 'selected' : ''}>📌 Khác</option>
                 </select>
               </div>
 
               <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Tầng:</label>
-                <input type="text" id="rf-floor" value="${room?.floor || 'Tầng 1'}" placeholder="Tầng 1, Tầng 2..." class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500">
+                <select id="rf-floor" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500">
+                  ${(() => {
+                    const floorPresets = ['Tầng Trệt', 'Tầng 1', 'Tầng 2', 'Tầng 3', 'Tầng 4', 'Tầng 5'];
+                    const curFloor = (room?.floor || 'Tầng Trệt').trim();
+                    const hasMatch = floorPresets.some(f => f.toLowerCase() === curFloor.toLowerCase());
+                    const options = floorPresets.map(f => `<option value="${f}" ${f.toLowerCase() === curFloor.toLowerCase() ? 'selected' : ''}>${f}</option>`);
+                    if (curFloor && !hasMatch) {
+                      options.unshift(`<option value="${curFloor}" selected>${curFloor}</option>`);
+                    }
+                    return options.join('');
+                  })()}
+                </select>
               </div>
 
               <div class="space-y-1">
