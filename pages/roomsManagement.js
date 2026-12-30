@@ -61,6 +61,9 @@ const RoomsManagementPage = {
     const totalPCsEl = document.getElementById('stat-r-pcs');
     const totalACsEl = document.getElementById('stat-r-acs');
     const dueACsEl = document.getElementById('stat-r-due-acs');
+    const totalProjectorsEl = document.getElementById('stat-r-projectors');
+    const totalScreensEl = document.getElementById('stat-r-screens');
+    const totalHdmiEl = document.getElementById('stat-r-hdmi');
     const totalDevicesEl = document.getElementById('stat-r-devices');
     const maintDevicesEl = document.getElementById('stat-r-maint-devices');
 
@@ -83,6 +86,9 @@ const RoomsManagementPage = {
     let maintDevices = 0;
     let totalACs = 0;
     let dueACs = 0;
+    let totalProjectors = 0;
+    let totalScreens = 0;
+    let totalHdmi = 0;
     const today = new Date().toISOString().split('T')[0];
 
     this.rooms.forEach(r => {
@@ -93,7 +99,8 @@ const RoomsManagementPage = {
           maintDevices += qty;
         }
 
-        const isAC = d.type === 'AC' || (d.name && (d.name.toLowerCase().includes('máy lạnh') || d.name.toLowerCase().includes('điều hòa')));
+        const devName = (d.name || '').toLowerCase();
+        const isAC = d.type === 'AC' || devName.includes('máy lạnh') || devName.includes('điều hòa');
         if (isAC) {
           totalACs += qty;
           const sched = d.maintenanceSchedule || {};
@@ -102,6 +109,9 @@ const RoomsManagementPage = {
             dueACs += qty;
           }
         }
+        if (devName.includes('máy chiếu')) totalProjectors += qty;
+        if (devName.includes('màn chiếu')) totalScreens += qty;
+        if (devName.includes('hdmi')) totalHdmi += qty;
       });
     });
 
@@ -117,6 +127,9 @@ const RoomsManagementPage = {
     if (totalPCsEl) totalPCsEl.innerText = totalPCs;
     if (totalACsEl) totalACsEl.innerText = totalACs;
     if (dueACsEl) dueACsEl.innerText = dueACs;
+    if (totalProjectorsEl) totalProjectorsEl.innerText = totalProjectors;
+    if (totalScreensEl) totalScreensEl.innerText = totalScreens;
+    if (totalHdmiEl) totalHdmiEl.innerText = totalHdmi;
     if (totalDevicesEl) totalDevicesEl.innerText = totalDevices;
     if (maintDevicesEl) maintDevicesEl.innerText = maintDevices;
   },
@@ -314,6 +327,39 @@ const RoomsManagementPage = {
             <div>
               <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Tổng máy PC</p>
               <h3 id="stat-r-pcs" class="text-xl font-black text-blue-700">0</h3>
+            </div>
+          </div>
+
+          <!-- 10b. Tổng Máy Chiếu -->
+          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-4 rounded-2xl border border-indigo-200 shadow-xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+              <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-indigo-800 font-black uppercase tracking-wider">Tổng Máy Chiếu</p>
+              <h3 id="stat-r-projectors" class="text-xl font-black text-indigo-700">0</h3>
+            </div>
+          </div>
+
+          <!-- 10c. Tổng Màn Chiếu -->
+          <div class="bg-gradient-to-br from-violet-50 to-fuchsia-50 p-4 rounded-2xl border border-violet-200 shadow-xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+              <i class="fa-solid fa-tv"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-violet-800 font-black uppercase tracking-wider">Tổng Màn Chiếu</p>
+              <h3 id="stat-r-screens" class="text-xl font-black text-violet-700">0</h3>
+            </div>
+          </div>
+
+          <!-- 10d. Tổng HDMI -->
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-200 shadow-xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+              <i class="fa-solid fa-plug"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-amber-800 font-black uppercase tracking-wider">Tổng HDMI</p>
+              <h3 id="stat-r-hdmi" class="text-xl font-black text-amber-700">0</h3>
             </div>
           </div>
 
