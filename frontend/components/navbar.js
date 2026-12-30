@@ -98,7 +98,7 @@ const NavbarComponent = {
                   </button>
 
                   <!-- Dropdown Menu -->
-                  <div class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-2 hidden group-hover:block hover:block z-50 animate-fade-in">
+                  <div id="user-menu-dropdown" class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-2 hidden group-hover:block hover:block z-50 animate-fade-in">
                     <div class="px-4 py-2 border-b border-slate-100">
                       <p class="text-xs text-slate-400">Đang đăng nhập với vai trò:</p>
                       <p class="text-sm font-bold text-slate-800">${user.displayName}</p>
@@ -146,11 +146,95 @@ const NavbarComponent = {
       notifBtn.onclick = () => NotificationDrawerComponent.toggle();
     }
 
-    // Gắn sự kiện menu mobile
+    // Gắn sự kiện menu mobile (mở Sidebar admin nếu có, hoặc mở Mobile Nav Drawer cho trang công khai)
     const mobileBtn = document.getElementById('mobile-menu-toggle');
     if (mobileBtn) {
-      mobileBtn.onclick = () => SidebarComponent.toggleMobile();
+      mobileBtn.onclick = () => {
+        if (document.getElementById('sidebar-panel')) {
+          SidebarComponent.toggleMobile();
+        } else {
+          this.togglePublicMobileMenu();
+        }
+      };
     }
+
+    // Gắn sự kiện click mở menu user trên điện thoại (touchscreen)
+    const userMenuBtn = document.getElementById('user-menu-btn');
+    const userDropdown = document.getElementById('user-menu-dropdown');
+    if (userMenuBtn && userDropdown) {
+      userMenuBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        userDropdown.classList.toggle('hidden');
+      };
+      if (!this._outsideClickBound) {
+        this._outsideClickBound = true;
+        document.addEventListener('click', () => {
+          const dd = document.getElementById('user-menu-dropdown');
+          if (dd && !dd.classList.contains('hidden')) {
+            dd.classList.add('hidden');
+          }
+        });
+      }
+    }
+  },
+
+  togglePublicMobileMenu() {
+    const existing = document.getElementById('public-mobile-drawer');
+    if (existing) {
+      existing.remove();
+      return;
+    }
+
+    const user = AuthService.getCurrentUser();
+    const isAuth = Boolean(user);
+
+    const drawer = document.createElement('div');
+    drawer.id = 'public-mobile-drawer';
+    drawer.className = 'fixed inset-0 z-50 flex md:hidden animate-fade-in';
+    drawer.innerHTML = `
+      <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="document.getElementById('public-mobile-drawer')?.remove()"></div>
+      <div class="relative w-72 max-w-[82vw] bg-white h-full shadow-2xl flex flex-col z-10">
+        <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <span class="font-extrabold text-blue-900 text-base tracking-tight">NSG SUPPORT</span>
+          <button type="button" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200 flex items-center justify-center" onclick="document.getElementById('public-mobile-drawer')?.remove()">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+        <nav class="p-3 space-y-1.5 flex-1 overflow-y-auto text-sm font-semibold">
+          <a href="#/" onclick="document.getElementById('public-mobile-drawer')?.remove()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+            <i class="fa-solid fa-house w-5 text-center text-blue-600"></i> Trang chủ
+          </a>
+          <a href="#/report" onclick="document.getElementById('public-mobile-drawer')?.remove()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+            <i class="fa-solid fa-paper-plane w-5 text-center text-emerald-600"></i> Gửi phản ánh
+          </a>
+          <a href="#/tracking" onclick="document.getElementById('public-mobile-drawer')?.remove()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+            <i class="fa-solid fa-magnifying-glass w-5 text-center text-amber-600"></i> Tra cứu tiến độ
+          </a>
+          ${isAuth && AuthService.isManager() ? `
+            <a href="#/admin" onclick="document.getElementById('public-mobile-drawer')?.remove()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-blue-700 bg-blue-50/70">
+              <i class="fa-solid fa-chart-pie w-5 text-center"></i> Trang Quản trị
+            </a>
+          ` : ''}
+          ${isAuth && AuthService.isStaff() ? `
+            <a href="#/staff" onclick="document.getElementById('public-mobile-drawer')?.remove()" class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-indigo-700 bg-indigo-50/70">
+              <i class="fa-solid fa-toolbox w-5 text-center"></i> Cổng Kỹ thuật viên
+            </a>
+          ` : ''}
+        </nav>
+        <div class="p-3 border-t border-slate-200 bg-slate-50">
+          ${isAuth ? `
+            <button type="button" onclick="document.getElementById('public-mobile-drawer')?.remove(); NavbarComponent.handleLogout();" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+            </button>
+          ` : `
+            <a href="#/login" onclick="document.getElementById('public-mobile-drawer')?.remove()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-2">
+              <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập hệ thống
+            </a>
+          `}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(drawer);
   },
 
   async handleLogout() {

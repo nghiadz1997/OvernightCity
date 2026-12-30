@@ -56,6 +56,8 @@ const RoomsManagementPage = {
     const practiceRoomsEl = document.getElementById('stat-r-practice');
     const facultyRoomsEl = document.getElementById('stat-r-faculty');
     const funcRoomsEl = document.getElementById('stat-r-func');
+    const ktxRoomsEl = document.getElementById('stat-r-ktx');
+    const wcRoomsEl = document.getElementById('stat-r-wc');
     const totalPCsEl = document.getElementById('stat-r-pcs');
     const totalACsEl = document.getElementById('stat-r-acs');
     const dueACsEl = document.getElementById('stat-r-due-acs');
@@ -74,7 +76,9 @@ const RoomsManagementPage = {
     const theoryRooms = this.rooms.filter(r => r.roomType === 'Lý thuyết').length;
     const practiceRooms = this.rooms.filter(r => r.roomType === 'Thực hành').length;
     const facultyRooms = this.rooms.filter(r => r.roomType === 'Văn phòng khoa').length;
-    const funcRooms = this.rooms.filter(r => r.roomType === 'Phòng chức năng' || r.roomType === 'Phòng họp' || r.roomType === 'Phòng hội thảo').length;
+    const funcRooms = this.rooms.filter(r => r.roomType === 'Phòng chức năng').length;
+    const ktxRooms = this.rooms.filter(r => r.roomType === 'Phòng KTX').length;
+    const wcRooms = this.rooms.filter(r => r.roomType === 'Nhà vệ sinh').length;
 
     const totalPCs = this.pcs.length;
 
@@ -118,6 +122,8 @@ const RoomsManagementPage = {
     if (practiceRoomsEl) practiceRoomsEl.innerText = practiceRooms;
     if (facultyRoomsEl) facultyRoomsEl.innerText = facultyRooms;
     if (funcRoomsEl) funcRoomsEl.innerText = funcRooms;
+    if (ktxRoomsEl) ktxRoomsEl.innerText = ktxRooms;
+    if (wcRoomsEl) wcRoomsEl.innerText = wcRooms;
     if (totalPCsEl) totalPCsEl.innerText = totalPCs;
     if (totalACsEl) totalACsEl.innerText = totalACs;
     if (dueACsEl) dueACsEl.innerText = dueACs;
@@ -269,6 +275,28 @@ const RoomsManagementPage = {
             </div>
           </div>
 
+          <!-- 7b. Phòng KTX -->
+          <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-bed"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Phòng KTX</p>
+              <h3 id="stat-r-ktx" class="text-xl font-black text-indigo-700">0</h3>
+            </div>
+          </div>
+
+          <!-- 7c. Nhà vệ sinh -->
+          <div class="bg-white p-4 rounded-2xl border border-teal-200 shadow-xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-restroom"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Nhà vệ sinh</p>
+              <h3 id="stat-r-wc" class="text-xl font-black text-teal-700">0</h3>
+            </div>
+          </div>
+
           <!-- 8. MÁY LẠNH (TỔNG) - MỤC YÊU CẦU MỚI -->
           <div class="bg-gradient-to-br from-sky-50 to-blue-50 p-4 rounded-2xl border border-sky-200 shadow-xs flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
@@ -386,15 +414,24 @@ const RoomsManagementPage = {
             <div>
               <select id="room-type-filter" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500" onchange="RoomsManagementPage.handleTypeFilter(this.value)">
                 <option value="ALL">-- Tất cả loại phòng --</option>
-                <option value="Lý thuyết">Lý thuyết</option>
-                <option value="Thực hành">Thực hành</option>
-                <option value="Văn phòng khoa">Văn phòng khoa</option>
-                <option value="Phòng chức năng">Phòng chức năng</option>
-                <option value="Phòng họp">Phòng họp</option>
-                <option value="Phòng hội thảo">Phòng hội thảo</option>
-                <option value="Phòng kho">Phòng kho</option>
-                <option value="Phòng máy">Phòng máy</option>
-                <option value="Khác">Khác</option>
+                <option value="Ban giám hiệu">👑 Ban giám hiệu</option>
+                <option value="Lý thuyết">📖 Lý thuyết</option>
+                <option value="Thực hành">🔬 Thực hành</option>
+                <option value="Văn phòng khoa">🏢 Văn phòng khoa</option>
+                <option value="Văn phòng đoàn">🚩 Văn phòng đoàn</option>
+                <option value="Thư viện">📚 Thư viện</option>
+                <option value="Phòng y tế">🏥 Phòng y tế</option>
+                <option value="Phòng in bài thi">🖨️ Phòng in bài thi</option>
+                <option value="Phòng ghi danh">📝 Phòng ghi danh</option>
+                <option value="Phòng tư vấn tuyển sinh">🎓 Phòng tư vấn tuyển sinh</option>
+                <option value="Phòng KTX">🛏️ Phòng KTX</option>
+                <option value="Nhà vệ sinh">🚻 Nhà vệ sinh</option>
+                <option value="Phòng chức năng">⚙️ Phòng chức năng</option>
+                <option value="Phòng họp">🤝 Phòng họp</option>
+                <option value="Phòng hội thảo">🎤 Phòng hội thảo</option>
+                <option value="Phòng kho">📦 Phòng kho</option>
+                <option value="Phòng máy">💻 Phòng máy</option>
+                <option value="Khác">📌 Khác</option>
               </select>
             </div>
 
@@ -446,7 +483,31 @@ const RoomsManagementPage = {
     const body = document.getElementById('rooms-table-body');
     if (body) body.innerHTML = this.renderRows();
     this.updateStats();
+    this.updateCampusFilterOptions();
     this.updateZoneFilterOptions();
+
+    const typeSelect = document.getElementById('room-type-filter');
+    if (typeSelect && typeSelect.value !== this.currentFilterType) {
+      typeSelect.value = this.currentFilterType;
+    }
+    const statusSelect = document.getElementById('room-status-filter');
+    if (statusSelect && statusSelect.value !== this.currentFilterStatus) {
+      statusSelect.value = this.currentFilterStatus;
+    }
+    const searchInput = document.getElementById('room-search-input');
+    if (searchInput && searchInput.value !== this.searchQuery) {
+      searchInput.value = this.searchQuery;
+    }
+  },
+
+  updateCampusFilterOptions() {
+    const campusSelect = document.getElementById('room-campus-filter');
+    if (!campusSelect) return;
+
+    campusSelect.innerHTML = `
+      <option value="ALL">-- Tất cả cơ sở --</option>
+      ${this.campuses.map(c => `<option value="${c.id}" ${this.currentFilterCampus === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+    `;
   },
 
   updateZoneFilterOptions() {
@@ -469,12 +530,53 @@ const RoomsManagementPage = {
     `;
   },
 
+  getFloorSortRank(room) {
+    const floorStr = (room.floor || '').toLowerCase().trim();
+    if (floorStr.includes('trệt') || floorStr === '0' || floorStr === 'tầng 0') return 0;
+    const floorMatch = floorStr.match(/\d+/);
+    if (floorMatch) return parseInt(floorMatch[0], 10);
+
+    // Fallback suy từ tên phòng / mã phòng kiểu A0.1, A1.1, B2.3
+    const nameMatch = `${room.roomName || ''} ${room.roomCode || ''}`.match(/[a-zA-Z]?(\d+)\.\d+/);
+    if (nameMatch) return parseInt(nameMatch[1], 10);
+
+    return 999;
+  },
+
   getFilteredRooms() {
-    return this.rooms.filter(r => {
-      if (this.currentFilterCampus !== 'ALL' && r.campusId !== this.currentFilterCampus) return false;
-      if (this.currentFilterZone !== 'ALL' && r.zoneId !== this.currentFilterZone) return false;
-      if (this.currentFilterType !== 'ALL' && r.roomType !== this.currentFilterType) return false;
-      if (this.currentFilterStatus !== 'ALL' && r.status !== this.currentFilterStatus) return false;
+    const selectedCampus = this.currentFilterCampus !== 'ALL'
+      ? this.campuses.find(c => c.id === this.currentFilterCampus)
+      : null;
+
+    let selectedZone = null;
+    if (this.currentFilterZone !== 'ALL') {
+      const zonePool = selectedCampus
+        ? (selectedCampus.zones || [])
+        : this.campuses.flatMap(c => c.zones || []);
+      selectedZone = zonePool.find(z => z.id === this.currentFilterZone) || null;
+    }
+
+    const norm = (v) => String(v || '').trim().toLowerCase();
+
+    const filtered = this.rooms.filter(r => {
+      if (this.currentFilterCampus !== 'ALL') {
+        const matchId = r.campusId === this.currentFilterCampus;
+        const matchName = selectedCampus && norm(r.campusName) === norm(selectedCampus.name);
+        if (!matchId && !matchName) return false;
+      }
+      if (this.currentFilterZone !== 'ALL') {
+        const matchId = r.zoneId === this.currentFilterZone;
+        const matchName = selectedZone && norm(r.zoneName) === norm(selectedZone.name);
+        if (!matchId && !matchName) return false;
+      }
+      if (this.currentFilterType !== 'ALL') {
+        const roomTypeNorm = norm(r.roomType || 'Lý thuyết');
+        if (roomTypeNorm !== norm(this.currentFilterType)) return false;
+      }
+      if (this.currentFilterStatus !== 'ALL') {
+        const statusNorm = norm(r.status || 'Đang sử dụng');
+        if (statusNorm !== norm(this.currentFilterStatus)) return false;
+      }
 
       if (this.searchQuery) {
         const q = this.searchQuery.toLowerCase();
@@ -486,6 +588,23 @@ const RoomsManagementPage = {
       }
 
       return true;
+    });
+
+    // Sắp xếp từ dưới lên trên: Cơ sở -> Khu vực -> Tầng (Trệt, 1, 2...) -> Tên phòng (A0.1 -> A1.1 -> A2.1...) -> Mã phòng
+    return filtered.sort((a, b) => {
+      const cmpCampus = (a.campusName || '').localeCompare(b.campusName || '', 'vi', { numeric: true, sensitivity: 'base' });
+      if (cmpCampus !== 0) return cmpCampus;
+
+      const cmpZone = (a.zoneName || '').localeCompare(b.zoneName || '', 'vi', { numeric: true, sensitivity: 'base' });
+      if (cmpZone !== 0) return cmpZone;
+
+      const floorDiff = this.getFloorSortRank(a) - this.getFloorSortRank(b);
+      if (floorDiff !== 0) return floorDiff;
+
+      const cmpName = (a.roomName || '').localeCompare(b.roomName || '', 'vi', { numeric: true, sensitivity: 'base' });
+      if (cmpName !== 0) return cmpName;
+
+      return (a.roomCode || '').localeCompare(b.roomCode || '', 'vi', { numeric: true, sensitivity: 'base' });
     });
   },
 
@@ -510,7 +629,7 @@ const RoomsManagementPage = {
     const today = new Date().toISOString().split('T')[0];
 
     return filtered.map((room, index) => {
-      const isFacultyOrFunction = room.roomType === 'Văn phòng khoa' || room.roomType === 'Phòng chức năng' || room.roomType === 'Phòng máy';
+      const isFacultyOrFunction = room.roomType === 'Ban giám hiệu' || room.roomType === 'Văn phòng khoa' || room.roomType === 'Phòng chức năng' || room.roomType === 'Phòng máy';
       const devCount = (room.devices || []).reduce((sum, d) => sum + (Number(d.quantity) || 0), 0);
       const roomPcs = this.pcs.filter(p => p.roomId === room.id);
       const pcCount = roomPcs.length;
@@ -537,11 +656,62 @@ const RoomsManagementPage = {
 
       // Badge loại phòng
       let typeBadge = '';
-      if (room.roomType === 'Lý thuyết') typeBadge = 'bg-cyan-50 text-cyan-800 border-cyan-200';
-      else if (room.roomType === 'Thực hành') typeBadge = 'bg-purple-50 text-purple-800 border-purple-200';
-      else if (room.roomType === 'Văn phòng khoa') typeBadge = 'bg-amber-50 text-amber-800 border-amber-200 font-black';
-      else if (room.roomType === 'Phòng chức năng') typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
-      else typeBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+      let typeIcon = '📌';
+      if (room.roomType === 'Ban giám hiệu') {
+        typeBadge = 'bg-gradient-to-r from-amber-100 to-rose-100 text-rose-900 border-amber-300 font-black shadow-2xs';
+        typeIcon = '👑';
+      } else if (room.roomType === 'Lý thuyết') {
+        typeBadge = 'bg-cyan-50 text-cyan-800 border-cyan-200';
+        typeIcon = '📖';
+      } else if (room.roomType === 'Thực hành') {
+        typeBadge = 'bg-purple-50 text-purple-800 border-purple-200';
+        typeIcon = '🔬';
+      } else if (room.roomType === 'Văn phòng khoa') {
+        typeBadge = 'bg-amber-50 text-amber-800 border-amber-200 font-black';
+        typeIcon = '🏢';
+      } else if (room.roomType === 'Văn phòng đoàn') {
+        typeBadge = 'bg-red-50 text-red-800 border-red-200 font-bold';
+        typeIcon = '🚩';
+      } else if (room.roomType === 'Thư viện') {
+        typeBadge = 'bg-teal-50 text-teal-800 border-teal-200 font-bold';
+        typeIcon = '📚';
+      } else if (room.roomType === 'Phòng y tế') {
+        typeBadge = 'bg-rose-50 text-rose-800 border-rose-200 font-bold';
+        typeIcon = '🏥';
+      } else if (room.roomType === 'Phòng in bài thi') {
+        typeBadge = 'bg-violet-50 text-violet-800 border-violet-200 font-bold';
+        typeIcon = '🖨️';
+      } else if (room.roomType === 'Phòng ghi danh') {
+        typeBadge = 'bg-sky-50 text-sky-800 border-sky-200 font-bold';
+        typeIcon = '📝';
+      } else if (room.roomType === 'Phòng tư vấn tuyển sinh') {
+        typeBadge = 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 font-bold';
+        typeIcon = '🎓';
+      } else if (room.roomType === 'Phòng KTX') {
+        typeBadge = 'bg-indigo-50 text-indigo-800 border-indigo-200 font-bold';
+        typeIcon = '🛏️';
+      } else if (room.roomType === 'Nhà vệ sinh') {
+        typeBadge = 'bg-teal-50 text-teal-800 border-teal-200 font-bold';
+        typeIcon = '🚻';
+      } else if (room.roomType === 'Phòng chức năng') {
+        typeBadge = 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold';
+        typeIcon = '⚙️';
+      } else if (room.roomType === 'Phòng họp') {
+        typeBadge = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        typeIcon = '🤝';
+      } else if (room.roomType === 'Phòng hội thảo') {
+        typeBadge = 'bg-pink-50 text-pink-800 border-pink-200';
+        typeIcon = '🎤';
+      } else if (room.roomType === 'Phòng kho') {
+        typeBadge = 'bg-orange-50 text-orange-800 border-orange-200';
+        typeIcon = '📦';
+      } else if (room.roomType === 'Phòng máy') {
+        typeBadge = 'bg-blue-50 text-blue-800 border-blue-200 font-bold';
+        typeIcon = '💻';
+      } else {
+        typeBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+        typeIcon = '📌';
+      }
 
       // Badge tình trạng
       let statusBadge = '';
@@ -582,8 +752,9 @@ const RoomsManagementPage = {
 
           <!-- 5. LOẠI PHÒNG -->
           <td class="py-3.5 px-3 whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${typeBadge}">
-              ${room.roomType || 'Lý thuyết'}
+            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border inline-flex items-center gap-1 ${typeBadge}">
+              <span>${typeIcon}</span>
+              <span>${room.roomType || 'Lý thuyết'}</span>
             </span>
           </td>
 
@@ -695,7 +866,7 @@ const RoomsManagementPage = {
     const container = document.getElementById('rooms-modal-container');
     if (!container) return;
 
-    const devices = room.devices || ApiService.getDefaultRoomDevices();
+    const devices = ApiService.mergeDefaultRoomDevices(room.devices);
     const roomPcs = this.pcs.filter(p => p.roomId === room.id);
 
     // Thống kê PC
@@ -830,8 +1001,8 @@ const RoomsManagementPage = {
               </div>
 
               <!-- Bảng thiết bị dạng Readonly -->
-              <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-                <table class="w-full text-left text-xs border-collapse">
+              <div class="border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
+                <table class="w-full min-w-[760px] text-left text-xs border-collapse">
                   <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-500 border-b border-slate-200">
                     <tr>
                       <th class="py-3 px-3 text-center w-10">STT</th>
@@ -849,13 +1020,21 @@ const RoomsManagementPage = {
                     ${devices.map((dev, i) => {
                       const qty = Number(dev.quantity) || 0;
                       const isAC = dev.type === 'AC' || (dev.name && (dev.name.toLowerCase().includes('máy lạnh') || dev.name.toLowerCase().includes('điều hòa')));
+                      const hasMultiItems = Array.isArray(dev.items) && dev.items.length > 1;
                       
                       let statusBadge = 'bg-emerald-100 text-emerald-800';
                       if (dev.status === 'Cần bảo trì' || dev.status === 'Hư hỏng') statusBadge = 'bg-rose-100 text-rose-700 font-black';
                       else if (dev.status === 'Đang sửa chữa') statusBadge = 'bg-amber-100 text-amber-800 font-bold';
 
+                      const renderItemStatusBadge = (st) => {
+                        let cls = 'bg-emerald-100 text-emerald-800';
+                        if (st === 'Cần bảo trì' || st === 'Hư hỏng') cls = 'bg-rose-100 text-rose-700 font-black';
+                        else if (st === 'Đang sửa chữa') cls = 'bg-amber-100 text-amber-800 font-bold';
+                        return `<span class="px-2 py-0.5 rounded-full text-[10px] ${cls}">${st || 'Tốt'}</span>`;
+                      };
+
                       return `
-                        <tr class="hover:bg-slate-50">
+                        <tr class="hover:bg-slate-50 align-top">
                           <td class="py-2.5 px-3 text-center text-slate-400 font-bold">${i + 1}</td>
                           <td class="py-2.5 px-4 font-black text-slate-900">
                             <div class="flex items-center gap-1.5">
@@ -863,15 +1042,27 @@ const RoomsManagementPage = {
                               <span>${dev.name}</span>
                             </div>
                           </td>
-                          <td class="py-2.5 px-3 font-bold text-indigo-700 text-[11px]">${dev.brand || '---'}</td>
+                          <td class="py-2.5 px-3 font-bold text-indigo-700 text-[11px]">
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map((it, idx) => `<div class="leading-tight"><span class="text-[10px] text-slate-400 font-mono mr-1">#${idx + 1}</span>${it.brand || '---'}</div>`).join('')}</div>`
+                              : (dev.brand || '---')}
+                          </td>
                           <td class="py-2.5 px-3 text-center font-black ${qty > 0 ? 'text-blue-700 text-sm' : 'text-slate-300'}">${qty}</td>
                           <td class="py-2.5 px-3 text-center text-slate-600 font-semibold">${dev.unit || 'Bộ'}</td>
-                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${dev.assetCode || '---'}</td>
-                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${dev.serialNumber || '---'}</td>
+                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map((it, idx) => `<div class="leading-tight"><span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>${it.assetCode || '---'}</div>`).join('')}</div>`
+                              : (dev.assetCode || '---')}
+                          </td>
+                          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map((it, idx) => `<div class="leading-tight"><span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>${it.serialNumber || '---'}</div>`).join('')}</div>`
+                              : (dev.serialNumber || '---')}
+                          </td>
                           <td class="py-2.5 px-3 text-center">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] ${statusBadge}">
-                              ${dev.status || 'Tốt'}
-                            </span>
+                            ${hasMultiItems
+                              ? `<div class="space-y-1">${dev.items.map(it => `<div>${renderItemStatusBadge(it.status)}</div>`).join('')}</div>`
+                              : `<span class="px-2 py-0.5 rounded-full text-[10px] ${statusBadge}">${dev.status || 'Tốt'}</span>`}
                           </td>
                           <td class="py-2.5 px-3 text-center whitespace-nowrap">
                             ${isAC ? `
@@ -1670,7 +1861,7 @@ const RoomsManagementPage = {
     const room = this.rooms.find(r => r.id === roomId);
     if (!room) return;
 
-    const devices = room.devices || ApiService.getDefaultRoomDevices();
+    const devices = ApiService.mergeDefaultRoomDevices(room.devices);
     const container = document.getElementById('rooms-modal-container');
     if (!container) return;
 
@@ -1702,8 +1893,8 @@ const RoomsManagementPage = {
             </button>
           </div>
 
-          <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-            <table class="w-full text-left text-xs border-collapse">
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
+            <table class="w-full min-w-[780px] text-left text-xs border-collapse">
               <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-500 border-b border-slate-200">
                 <tr>
                   <th class="py-2.5 px-2 text-center w-10">STT</th>
@@ -1718,29 +1909,33 @@ const RoomsManagementPage = {
                 </tr>
               </thead>
               <tbody id="rd-devices-tbody" class="divide-y divide-slate-100 font-medium">
-                ${devices.map((dev, i) => `
-                  <tr class="hover:bg-slate-50" data-dev-id="${dev.id}">
+                ${devices.map((dev, i) => {
+                  const qty = Number(dev.quantity) || 0;
+                  const isMulti = qty > 1;
+                  const items = Array.isArray(dev.items) ? dev.items : [];
+                  return `
+                  <tr class="dev-main-row hover:bg-slate-50" data-dev-id="${dev.id}">
                     <td class="py-2.5 px-2 text-center text-slate-400 font-bold">${i + 1}</td>
                     <td class="py-2.5 px-3">
                       <input type="text" class="dev-input-name w-full p-1 bg-transparent font-extrabold text-slate-900 border-b border-transparent focus:border-blue-500 focus:bg-white rounded" value="${dev.name}">
                     </td>
                     <td class="py-2.5 px-3">
-                      <input type="text" class="dev-input-brand w-full p-1 bg-transparent font-bold text-indigo-700 border-b border-transparent focus:border-blue-500 focus:bg-white rounded placeholder-slate-300" placeholder="Hãng (VD: Dell, HP, Daikin...)" value="${dev.brand || ''}">
+                      <input type="text" class="dev-input-brand w-full p-1 bg-transparent font-bold text-indigo-700 border-b border-transparent focus:border-blue-500 focus:bg-white rounded placeholder-slate-300 ${isMulti ? 'opacity-50 pointer-events-none' : ''}" placeholder="${isMulti ? 'Nhập ở từng dòng bên dưới' : 'Hãng (VD: Dell, HP, Daikin...)'}" value="${isMulti ? '' : (dev.brand || '')}" ${isMulti ? 'disabled' : ''}>
                     </td>
                     <td class="py-2.5 px-2 text-center">
-                      <input type="number" min="0" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="${dev.quantity || 0}">
+                      <input type="number" min="0" max="100" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="${qty}" oninput="RoomsManagementPage.handleDeviceQtyChange(this)" onchange="RoomsManagementPage.handleDeviceQtyChange(this)">
                     </td>
                     <td class="py-2.5 px-2 text-center">
                       <input type="text" class="dev-input-unit w-14 text-center font-semibold text-slate-600 p-1 bg-transparent border-b border-transparent focus:border-blue-500" value="${dev.unit || 'Bộ'}">
                     </td>
                     <td class="py-2.5 px-3">
-                      <input type="text" class="dev-input-asset w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300" placeholder="Mã TS..." value="${dev.assetCode || ''}">
+                      <input type="text" class="dev-input-asset w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300 ${isMulti ? 'opacity-50 pointer-events-none' : ''}" placeholder="${isMulti ? 'Nhập bên dưới...' : 'Mã TS...'}" value="${isMulti ? '' : (dev.assetCode || '')}" ${isMulti ? 'disabled' : ''}>
                     </td>
                     <td class="py-2.5 px-3">
-                      <input type="text" class="dev-input-serial w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300" placeholder="Serial..." value="${dev.serialNumber || ''}">
+                      <input type="text" class="dev-input-serial w-full p-1 bg-transparent font-mono text-[11px] text-slate-700 border-b border-transparent focus:border-blue-500 placeholder-slate-300 ${isMulti ? 'opacity-50 pointer-events-none' : ''}" placeholder="${isMulti ? 'Nhập bên dưới...' : 'Serial...'}" value="${isMulti ? '' : (dev.serialNumber || '')}" ${isMulti ? 'disabled' : ''}>
                     </td>
                     <td class="py-2.5 px-3">
-                      <select class="dev-input-status p-1 bg-white border border-slate-200 rounded-lg font-bold text-[11px] ${dev.status === 'Cần bảo trì' || dev.status === 'Hư hỏng' ? 'text-rose-600' : 'text-slate-800'}">
+                      <select class="dev-input-status p-1 bg-white border border-slate-200 rounded-lg font-bold text-[11px] ${dev.status === 'Cần bảo trì' || dev.status === 'Hư hỏng' ? 'text-rose-600' : 'text-slate-800'} ${isMulti ? 'opacity-50 pointer-events-none' : ''}" ${isMulti ? 'disabled' : ''}>
                         <option value="Tốt" ${dev.status === 'Tốt' ? 'selected' : ''}>Tốt</option>
                         <option value="Đang sử dụng" ${dev.status === 'Đang sử dụng' ? 'selected' : ''}>Đang sử dụng</option>
                         <option value="Cần bảo trì" ${dev.status === 'Cần bảo trì' ? 'selected' : ''}>Cần bảo trì</option>
@@ -1750,12 +1945,14 @@ const RoomsManagementPage = {
                       </select>
                     </td>
                     <td class="py-2.5 px-2 text-center">
-                      <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="this.closest('tr').remove()">
+                      <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="RoomsManagementPage.removeDeviceRow(this)">
                         <i class="fa-solid fa-trash-can"></i>
                       </button>
                     </td>
                   </tr>
-                `).join('')}
+                  ${isMulti ? this.renderDeviceSubRowsHtml(dev.id, qty, items, dev) : ''}
+                `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -1775,15 +1972,167 @@ const RoomsManagementPage = {
     document.body.appendChild(modal);
   },
 
+  renderDeviceSubRowsHtml(devId, qty, existingItems = [], fallback = {}) {
+    const count = Math.min(Math.max(Number(qty) || 0, 0), 100);
+    if (count <= 1) return '';
+
+    const rowsHtml = [];
+    for (let idx = 0; idx < count; idx++) {
+      const item = existingItems[idx] || (idx === 0 ? {
+        brand: fallback.brand || '',
+        assetCode: fallback.assetCode || '',
+        serialNumber: fallback.serialNumber || '',
+        status: fallback.status || 'Tốt'
+      } : {});
+      const st = item.status || 'Tốt';
+      rowsHtml.push(`
+        <div class="dev-sub-item grid grid-cols-12 gap-2 items-center py-1.5 px-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+          <div class="col-span-2 sm:col-span-1 text-[11px] font-black text-teal-700 bg-teal-50 border border-teal-200 rounded-lg py-1 text-center">
+            #${idx + 1}
+          </div>
+          <div class="col-span-10 sm:col-span-3">
+            <input type="text" class="dev-sub-brand w-full p-1.5 text-[11px] font-bold text-indigo-700 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500" placeholder="Hãng / Model #${idx + 1}" value="${item.brand || ''}">
+          </div>
+          <div class="col-span-6 sm:col-span-3">
+            <input type="text" class="dev-sub-asset w-full p-1.5 text-[11px] font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500" placeholder="Mã tài sản #${idx + 1}" value="${item.assetCode || ''}">
+          </div>
+          <div class="col-span-6 sm:col-span-3">
+            <input type="text" class="dev-sub-serial w-full p-1.5 text-[11px] font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500" placeholder="Số Serial #${idx + 1}" value="${item.serialNumber || ''}">
+          </div>
+          <div class="col-span-12 sm:col-span-2">
+            <select class="dev-sub-status w-full p-1.5 text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg focus:bg-white ${st === 'Cần bảo trì' || st === 'Hư hỏng' ? 'text-rose-600' : 'text-slate-800'}">
+              <option value="Tốt" ${st === 'Tốt' ? 'selected' : ''}>Tốt</option>
+              <option value="Đang sử dụng" ${st === 'Đang sử dụng' ? 'selected' : ''}>Đang sử dụng</option>
+              <option value="Cần bảo trì" ${st === 'Cần bảo trì' ? 'selected' : ''}>Cần bảo trì</option>
+              <option value="Hư hỏng" ${st === 'Hư hỏng' ? 'selected' : ''}>Hư hỏng</option>
+              <option value="Đang sửa chữa" ${st === 'Đang sửa chữa' ? 'selected' : ''}>Đang sửa chữa</option>
+              <option value="Thanh lý" ${st === 'Thanh lý' ? 'selected' : ''}>Thanh lý</option>
+            </select>
+          </div>
+        </div>
+      `);
+    }
+
+    return `
+      <tr class="dev-items-row bg-teal-50/40" data-parent-dev-id="${devId}">
+        <td colspan="9" class="p-3 pl-8 border-t border-teal-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold text-teal-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-ol"></i>
+              <span>Chi tiết từng thiết bị (${count} cái):</span>
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            ${rowsHtml.join('')}
+          </div>
+        </td>
+      </tr>
+    `;
+  },
+
+  handleDeviceQtyChange(qtyInput) {
+    const mainRow = qtyInput.closest('tr.dev-main-row');
+    if (!mainRow) return;
+    const devId = mainRow.getAttribute('data-dev-id');
+    const tbody = mainRow.closest('tbody');
+    if (!tbody || !devId) return;
+
+    const rawQty = Number(qtyInput.value) || 0;
+    const qty = Math.min(Math.max(rawQty, 0), 100);
+    const existingSubRow = tbody.querySelector(`tr.dev-items-row[data-parent-dev-id="${devId}"]`);
+
+    // Thu thập dữ liệu đang nhập trong các dòng con (nếu có) để không bị mất khi đổi số lượng
+    const existingItems = [];
+    if (existingSubRow) {
+      existingSubRow.querySelectorAll('.dev-sub-item').forEach(itemEl => {
+        existingItems.push({
+          brand: itemEl.querySelector('.dev-sub-brand')?.value || '',
+          assetCode: itemEl.querySelector('.dev-sub-asset')?.value || '',
+          serialNumber: itemEl.querySelector('.dev-sub-serial')?.value || '',
+          status: itemEl.querySelector('.dev-sub-status')?.value || 'Tốt'
+        });
+      });
+    }
+
+    const brandInput = mainRow.querySelector('.dev-input-brand');
+    const assetInput = mainRow.querySelector('.dev-input-asset');
+    const serialInput = mainRow.querySelector('.dev-input-serial');
+    const statusSelect = mainRow.querySelector('.dev-input-status');
+
+    if (qty > 1) {
+      const fallback = {
+        brand: brandInput?.value || '',
+        assetCode: assetInput?.value || '',
+        serialNumber: serialInput?.value || '',
+        status: statusSelect?.value || 'Tốt'
+      };
+      if (existingSubRow) existingSubRow.remove();
+
+      const tempTable = document.createElement('tbody');
+      tempTable.innerHTML = this.renderDeviceSubRowsHtml(devId, qty, existingItems, fallback);
+      const newSubRow = tempTable.firstElementChild;
+      if (newSubRow) mainRow.after(newSubRow);
+
+      [brandInput, assetInput, serialInput, statusSelect].forEach(el => {
+        if (!el) return;
+        el.disabled = true;
+        el.classList.add('opacity-50', 'pointer-events-none');
+      });
+      if (brandInput) {
+        brandInput.value = '';
+        brandInput.placeholder = 'Nhập ở từng dòng bên dưới';
+      }
+      if (assetInput) {
+        assetInput.value = '';
+        assetInput.placeholder = 'Nhập bên dưới...';
+      }
+      if (serialInput) {
+        serialInput.value = '';
+        serialInput.placeholder = 'Nhập bên dưới...';
+      }
+    } else {
+      if (existingSubRow) {
+        // Nếu giảm từ >1 về 1, giữ lại thông tin của dòng #1 vào dòng chính
+        if (existingItems[0]) {
+          if (brandInput) brandInput.value = existingItems[0].brand || '';
+          if (assetInput) assetInput.value = existingItems[0].assetCode || '';
+          if (serialInput) serialInput.value = existingItems[0].serialNumber || '';
+          if (statusSelect) statusSelect.value = existingItems[0].status || 'Tốt';
+        }
+        existingSubRow.remove();
+      }
+      [brandInput, assetInput, serialInput, statusSelect].forEach(el => {
+        if (!el) return;
+        el.disabled = false;
+        el.classList.remove('opacity-50', 'pointer-events-none');
+      });
+      if (brandInput) brandInput.placeholder = 'Hãng (VD: Dell, HP, Daikin...)';
+      if (assetInput) assetInput.placeholder = 'Mã TS...';
+      if (serialInput) serialInput.placeholder = 'Serial...';
+    }
+  },
+
+  removeDeviceRow(btn) {
+    const mainRow = btn.closest('tr.dev-main-row');
+    if (!mainRow) return;
+    const devId = mainRow.getAttribute('data-dev-id');
+    const tbody = mainRow.closest('tbody');
+    if (tbody && devId) {
+      const subRow = tbody.querySelector(`tr.dev-items-row[data-parent-dev-id="${devId}"]`);
+      if (subRow) subRow.remove();
+    }
+    mainRow.remove();
+  },
+
   addCustomDeviceRow(roomId) {
     const tbody = document.getElementById('rd-devices-tbody');
     if (!tbody) return;
 
-    const rowCount = tbody.querySelectorAll('tr').length + 1;
+    const rowCount = tbody.querySelectorAll('tr.dev-main-row').length + 1;
     const newId = 'dev_custom_' + Date.now();
 
     const tr = document.createElement('tr');
-    tr.className = 'hover:bg-slate-50 animate-fade-in';
+    tr.className = 'dev-main-row hover:bg-slate-50 animate-fade-in';
     tr.setAttribute('data-dev-id', newId);
     tr.innerHTML = `
       <td class="py-2.5 px-2 text-center text-slate-400 font-bold">${rowCount}</td>
@@ -1794,7 +2143,7 @@ const RoomsManagementPage = {
         <input type="text" class="dev-input-brand w-full p-1 bg-white font-bold text-indigo-700 border border-slate-200 rounded focus:border-blue-500" placeholder="Hãng (VD: Dell, HP...)">
       </td>
       <td class="py-2.5 px-2 text-center">
-        <input type="number" min="1" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="1">
+        <input type="number" min="0" max="100" class="dev-input-qty w-16 text-center font-black text-blue-700 p-1 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white" value="1" oninput="RoomsManagementPage.handleDeviceQtyChange(this)" onchange="RoomsManagementPage.handleDeviceQtyChange(this)">
       </td>
       <td class="py-2.5 px-2 text-center">
         <input type="text" class="dev-input-unit w-14 text-center font-semibold text-slate-600 p-1 bg-transparent border-b border-transparent focus:border-blue-500" value="Cái">
@@ -1816,7 +2165,7 @@ const RoomsManagementPage = {
         </select>
       </td>
       <td class="py-2.5 px-2 text-center">
-        <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="this.closest('tr').remove()">
+        <button type="button" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" onclick="RoomsManagementPage.removeDeviceRow(this)">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       </td>
@@ -1828,21 +2177,49 @@ const RoomsManagementPage = {
     const tbody = document.getElementById('rd-devices-tbody');
     if (!tbody) return;
 
-    const rows = tbody.querySelectorAll('tr');
+    const existingRoom = this.rooms.find(r => r.id === roomId);
+    const existingDevicesMap = new Map((existingRoom?.devices || []).map(d => [d.id, d]));
+
+    const rows = tbody.querySelectorAll('tr.dev-main-row');
     const devicesList = [];
 
     rows.forEach(r => {
       const devId = r.getAttribute('data-dev-id') || ('dev_' + Date.now());
+      const prevDev = existingDevicesMap.get(devId) || {};
       const name = r.querySelector('.dev-input-name')?.value.trim();
-      const brand = r.querySelector('.dev-input-brand')?.value.trim() || '';
       const qty = Number(r.querySelector('.dev-input-qty')?.value) || 0;
       const unit = r.querySelector('.dev-input-unit')?.value.trim() || 'Bộ';
-      const assetCode = r.querySelector('.dev-input-asset')?.value.trim() || '';
-      const serialNumber = r.querySelector('.dev-input-serial')?.value.trim() || '';
-      const status = r.querySelector('.dev-input-status')?.value || 'Tốt';
+
+      let brand = r.querySelector('.dev-input-brand')?.value.trim() || '';
+      let assetCode = r.querySelector('.dev-input-asset')?.value.trim() || '';
+      let serialNumber = r.querySelector('.dev-input-serial')?.value.trim() || '';
+      let status = r.querySelector('.dev-input-status')?.value || 'Tốt';
+      let items = [];
+
+      const subRow = tbody.querySelector(`tr.dev-items-row[data-parent-dev-id="${devId}"]`);
+      if (qty > 1 && subRow) {
+        subRow.querySelectorAll('.dev-sub-item').forEach(itemEl => {
+          items.push({
+            brand: itemEl.querySelector('.dev-sub-brand')?.value.trim() || '',
+            assetCode: itemEl.querySelector('.dev-sub-asset')?.value.trim() || '',
+            serialNumber: itemEl.querySelector('.dev-sub-serial')?.value.trim() || '',
+            status: itemEl.querySelector('.dev-sub-status')?.value || 'Tốt'
+          });
+        });
+
+        const uniqueBrands = [...new Set(items.map(it => it.brand).filter(Boolean))];
+        const allAssets = items.map(it => it.assetCode).filter(Boolean);
+        const allSerials = items.map(it => it.serialNumber).filter(Boolean);
+        const hasIssue = items.find(it => ['Hư hỏng', 'Cần bảo trì', 'Đang sửa chữa'].includes(it.status));
+
+        brand = uniqueBrands.join(', ');
+        assetCode = allAssets.join(', ');
+        serialNumber = allSerials.join(', ');
+        status = hasIssue ? hasIssue.status : (items[0]?.status || 'Tốt');
+      }
 
       if (name) {
-        devicesList.push({
+        const devObj = {
           id: devId,
           name: name,
           brand: brand,
@@ -1850,8 +2227,13 @@ const RoomsManagementPage = {
           unit: unit,
           assetCode: assetCode,
           serialNumber: serialNumber,
-          status: status
-        });
+          status: status,
+          items: items
+        };
+        if (prevDev.type) devObj.type = prevDev.type;
+        if (prevDev.maintenanceHistory) devObj.maintenanceHistory = prevDev.maintenanceHistory;
+        if (prevDev.maintenanceSchedule) devObj.maintenanceSchedule = prevDev.maintenanceSchedule;
+        devicesList.push(devObj);
       }
     });
 
@@ -1973,21 +2355,41 @@ const RoomsManagementPage = {
               <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Loại phòng <span class="text-rose-500">*</span>:</label>
                 <select id="rf-type" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500" required>
-                  <option value="Lý thuyết" ${room?.roomType === 'Lý thuyết' ? 'selected' : ''}>Lý thuyết</option>
-                  <option value="Thực hành" ${room?.roomType === 'Thực hành' ? 'selected' : ''}>Thực hành</option>
-                  <option value="Văn phòng khoa" ${room?.roomType === 'Văn phòng khoa' ? 'selected' : ''}>Văn phòng khoa</option>
-                  <option value="Phòng chức năng" ${room?.roomType === 'Phòng chức năng' ? 'selected' : ''}>Phòng chức năng</option>
-                  <option value="Phòng họp" ${room?.roomType === 'Phòng họp' ? 'selected' : ''}>Phòng họp</option>
-                  <option value="Phòng hội thảo" ${room?.roomType === 'Phòng hội thảo' ? 'selected' : ''}>Phòng hội thảo</option>
-                  <option value="Phòng kho" ${room?.roomType === 'Phòng kho' ? 'selected' : ''}>Phòng kho</option>
-                  <option value="Phòng máy" ${room?.roomType === 'Phòng máy' ? 'selected' : ''}>Phòng máy</option>
-                  <option value="Khác" ${room?.roomType === 'Khác' ? 'selected' : ''}>Khác</option>
+                  <option value="Ban giám hiệu" ${room?.roomType === 'Ban giám hiệu' ? 'selected' : ''}>👑 Ban giám hiệu</option>
+                  <option value="Lý thuyết" ${room?.roomType === 'Lý thuyết' ? 'selected' : ''}>📖 Lý thuyết</option>
+                  <option value="Thực hành" ${room?.roomType === 'Thực hành' ? 'selected' : ''}>🔬 Thực hành</option>
+                  <option value="Văn phòng khoa" ${room?.roomType === 'Văn phòng khoa' ? 'selected' : ''}>🏢 Văn phòng khoa</option>
+                  <option value="Văn phòng đoàn" ${room?.roomType === 'Văn phòng đoàn' ? 'selected' : ''}>🚩 Văn phòng đoàn</option>
+                  <option value="Thư viện" ${room?.roomType === 'Thư viện' ? 'selected' : ''}>📚 Thư viện</option>
+                  <option value="Phòng y tế" ${room?.roomType === 'Phòng y tế' ? 'selected' : ''}>🏥 Phòng y tế</option>
+                  <option value="Phòng in bài thi" ${room?.roomType === 'Phòng in bài thi' ? 'selected' : ''}>🖨️ Phòng in bài thi</option>
+                  <option value="Phòng ghi danh" ${room?.roomType === 'Phòng ghi danh' ? 'selected' : ''}>📝 Phòng ghi danh</option>
+                  <option value="Phòng tư vấn tuyển sinh" ${room?.roomType === 'Phòng tư vấn tuyển sinh' ? 'selected' : ''}>🎓 Phòng tư vấn tuyển sinh</option>
+                  <option value="Phòng KTX" ${room?.roomType === 'Phòng KTX' ? 'selected' : ''}>🛏️ Phòng KTX</option>
+                  <option value="Nhà vệ sinh" ${room?.roomType === 'Nhà vệ sinh' ? 'selected' : ''}>🚻 Nhà vệ sinh</option>
+                  <option value="Phòng chức năng" ${room?.roomType === 'Phòng chức năng' ? 'selected' : ''}>⚙️ Phòng chức năng</option>
+                  <option value="Phòng họp" ${room?.roomType === 'Phòng họp' ? 'selected' : ''}>🤝 Phòng họp</option>
+                  <option value="Phòng hội thảo" ${room?.roomType === 'Phòng hội thảo' ? 'selected' : ''}>🎤 Phòng hội thảo</option>
+                  <option value="Phòng kho" ${room?.roomType === 'Phòng kho' ? 'selected' : ''}>📦 Phòng kho</option>
+                  <option value="Phòng máy" ${room?.roomType === 'Phòng máy' ? 'selected' : ''}>💻 Phòng máy</option>
+                  <option value="Khác" ${room?.roomType === 'Khác' ? 'selected' : ''}>📌 Khác</option>
                 </select>
               </div>
 
               <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Tầng:</label>
-                <input type="text" id="rf-floor" value="${room?.floor || 'Tầng 1'}" placeholder="Tầng 1, Tầng 2..." class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500">
+                <select id="rf-floor" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500">
+                  ${(() => {
+                    const floorPresets = ['Tầng Trệt', 'Tầng 1', 'Tầng 2', 'Tầng 3', 'Tầng 4', 'Tầng 5'];
+                    const curFloor = (room?.floor || 'Tầng Trệt').trim();
+                    const hasMatch = floorPresets.some(f => f.toLowerCase() === curFloor.toLowerCase());
+                    const options = floorPresets.map(f => `<option value="${f}" ${f.toLowerCase() === curFloor.toLowerCase() ? 'selected' : ''}>${f}</option>`);
+                    if (curFloor && !hasMatch) {
+                      options.unshift(`<option value="${curFloor}" selected>${curFloor}</option>`);
+                    }
+                    return options.join('');
+                  })()}
+                </select>
               </div>
 
               <div class="space-y-1">
